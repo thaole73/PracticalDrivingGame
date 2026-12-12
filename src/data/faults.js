@@ -285,6 +285,27 @@ export const F = {
     what: ['You left by another exit than instructed.', 'Du kjørte ut en annen avkjøring enn sagt.'],
     why: ['Not a fail by itself if safe — the examiner guides you back.', 'Ikke stryk i seg selv om det er trygt – sensor leder deg tilbake.'],
     fix: ['Count the exits as you pass them.', 'Tell avkjøringene mens du passerer.']
+  },
+  park_curb: {
+    sev: 'fail',
+    t: ['Hit the kerb or parked car', 'Trafikkskade mot kantstein eller bil'],
+    what: ['You touched the kerb or another parked car while manoeuvring.', 'Du var borti kantsteinen eller en annen parkert bil under manøvreringen.'],
+    why: ['Touching another vehicle or mounting the kerb is an immediate fail on the test.', 'Å komme borti en annen bil eller kjøre opp på fortauet gir umiddelbar stryk.'],
+    fix: ['Keep low speed, check both mirrors and stop before steering sharply.', 'Hold lav fart, sjekk begge speil og stopp før du svinger skarpt.']
+  },
+  park_no_check: {
+    sev: 'fail',
+    t: ['Parked without observation check', 'Parkerte uten observasjon / skulderblikk'],
+    what: ['You pulled into the bay without checking mirrors/blind spot or signalling.', 'Du svingte inn i luken uten å sjekke speil/blindsone eller blinke.'],
+    why: ['Examiners require full 360° observation and clear signalling before parking.', 'Sensor krever full 360°-observasjon og tydelig blinklys før parkering.'],
+    fix: ['Signal towards the bay and tap the eye check before steering in.', 'Blink mot luken og sjekk speil/blindsone før du svinger inn.']
+  },
+  park_line: {
+    sev: 'note',
+    t: ['Parked outside the bay lines', 'Utenfor oppmerkingen'],
+    what: ['You stopped before reaching the parking bay or left the car crooked.', 'Du stoppet før oppmerkingen eller sto skjevt i luken.'],
+    why: ['You should align cleanly inside the marked bay.', 'Du bør stå rett og innenfor linjene i oppmerkingen.'],
+    fix: ['Pull forward or adjust until the car is centred inside the bay.', 'Kjør rolig frem til bilen står midt i oppmerkingen.']
   }
 };
 
@@ -300,6 +321,7 @@ export const REW = {
   lc_ok: ['Clean lane change', 'Fint feltskifte'],
   sig_ok: ['Signalled out in time', 'Blinket ut i tide'],
   ped_ok: ['Gave way to pedestrian', 'Vek for fotgjenger'],
+  park_ok: ['Clean bay park', 'Fin parkering i luke'],
   finish: ['Scenario complete', 'Fullført']
 };
 

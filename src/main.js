@@ -1,6 +1,6 @@
 import { $, $$ } from './core/utils.js';
 import { getLang, setLang, tr } from './core/store.js';
-import { audio, sfx } from './core/audio.js';
+import { audio, sfx, stopSpeech } from './core/audio.js';
 import { S } from './data/i18n.js';
 import { LEVELS } from './data/levels.js';
 import { modal, closeModal, getLastModal, bindModalEvents } from './ui/modal.js';
@@ -12,7 +12,8 @@ import { setup, offroad } from './sim/roundabout.js';
 import { rBuild, rStart, rSteer, rWorld, rBrief, rMini, rHint, rOff } from './sim/road.js';
 import { draw, rDraw } from './sim/renderer.js';
 import { miniMap, hud, bindDriveControls } from './sim/hud.js';
-import { openLevel, brief, startRun, world, finish, startTour, nextTourStage, tourBrief } from './sim/runner.js';
+import { openLevel, brief, startRun, world, finish, startTour, nextTourStage, tourBrief, rewind } from './sim/runner.js';
+import { hideWarmup } from './sim/hud.js';
 
 export function applyStatic() {
   $$('[data-t]').forEach((e) => (e.textContent = tr(S[e.dataset.t])));
@@ -30,6 +31,8 @@ export function go(to) {
   if (to === 'menu') {
     sim.tour = null;
     sim.exam = null;
+    stopSpeech();
+    hideWarmup();
     closeModal();
     show('menu');
     renderMenu();
@@ -85,9 +88,11 @@ export function examNext() {
 // Wire hooks so modules don't have circular imports
 Object.assign(sim.hooks, {
   go,
+  show,
   examNext,
   openLevel,
   startRun,
+  rewind,
   brief,
   finish,
   renderMenu,
@@ -106,6 +111,12 @@ Object.assign(sim.hooks, {
 });
 
 document.addEventListener('click', (e) => {
+  const d = e.target.closest('[data-daily]');
+  if (d) {
+    if (d.dataset.dmode === 'test') sim.mode = 'test';
+    go(d.dataset.daily);
+    return;
+  }
   const g = e.target.closest('[data-go]');
   if (g && !g.disabled) {
     go(g.dataset.go);

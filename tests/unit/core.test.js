@@ -4,7 +4,23 @@ import { installDomMock } from '../harness/dom-mock.js';
 installDomMock();
 
 const { clamp, norm, angDiff, kmh, K, uniq } = await import('../../src/core/utils.js');
-const { getLang, setLang, tr, rankOf, addXP, PROG, RANKS } = await import('../../src/core/store.js');
+const {
+  getLang,
+  setLang,
+  tr,
+  rankOf,
+  addXP,
+  PROG,
+  RANKS,
+  recordQStat,
+  getQWeight,
+  recordFault,
+  topFaults,
+  touchStreak,
+  getDailyDrill,
+  completeDailyDrill,
+  resetProg
+} = await import('../../src/core/store.js');
 
 describe('core/utils', () => {
   it('clamps values within [a, b]', () => {
@@ -57,5 +73,31 @@ describe('core/store', () => {
     expect(up1).toBe(-1);
     const up2 = addXP(60);
     expect(up2).toBe(1);
+  });
+
+  it('tracks spaced repetition weights, lifetime faults, streaks, and daily drills', () => {
+    resetProg();
+    expect(getQWeight('safety', 'q1')).toBe(4);
+    recordQStat('safety', 'q1', false);
+    expect(getQWeight('safety', 'q1')).toBeGreaterThan(4);
+    recordQStat('safety', 'q1', true);
+    recordQStat('safety', 'q1', true);
+    expect(getQWeight('safety', 'q1')).toBeLessThan(getQWeight('safety', 'q_unseen'));
+
+    recordFault('ped_yield');
+    recordFault('ped_yield');
+    recordFault('lane_no_check');
+    expect(topFaults(2)).toEqual([
+      ['ped_yield', 2],
+      ['lane_no_check', 1]
+    ]);
+
+    const d = new Date(2026, 11, 12);
+    expect(touchStreak(d)).toBe(1);
+    const drillInfo = getDailyDrill(d);
+    expect(drillInfo.done).toBe(false);
+    expect(completeDailyDrill(d)).toBe(40);
+    expect(getDailyDrill(d).done).toBe(true);
+    expect(completeDailyDrill(d)).toBe(0);
   });
 });

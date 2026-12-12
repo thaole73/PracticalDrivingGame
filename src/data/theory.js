@@ -223,5 +223,348 @@ export const THEORY = [
       ['You always have priority.', 'Du har alltid forkjørsrett.']
     ],
     w: ['A flashing light is often a fault or a night mode — check the signs at the junction.', 'Blinkende gult er ofte feil eller nattmodus – se etter skilt i krysset.']
+  },
+  {
+    c: ['Weather & Visibility', 'Vær og sikt'],
+    q: ['In dense fog or heavy snow at night, which headlights should you use?', 'Hvilke lys skal du bruke i tett tåke eller kraftig snøvær?'],
+    o: [
+      ['Low-beam headlights (and fog lights if needed) — never high beams.', 'Nærlys (eventuelt tåkelys) – aldri fjernlys.'],
+      ['High beams so you can see further ahead.', 'Fjernlys for å se lengst mulig fremover.'],
+      ['Parking lights only.', 'Kun parkeringslys.']
+    ],
+    w: ['High beams reflect off fog and snow particles and blind you; also double your following distance to at least 6 seconds.', 'Fjernlys reflekteres i tåke og snø og blender deg; doble også avstanden til minst 6 sekunder.']
+  },
+  {
+    c: ['Night Driving', 'Mørkekjøring'],
+    q: ['An oncoming car leaves its high beams on at night. Where should you look?', 'En møtende bil glemmer å blende ned fjernlyset i mørket. Hvor bør du feste blikket?'],
+    o: [
+      ['Slightly toward the white line on the right edge of your lane.', 'Lett mot den hvite kantlinjen på høyre side av kjørefeltet.'],
+      ['Directly into their headlights to judge their distance.', 'Rett inn i lyktene for å bedømme avstanden.'],
+      ['Close one eye until they pass.', 'Lukke det ene øyet til de har passert.']
+    ],
+    w: ['Averting your gaze to the right edge line preserves your night vision while keeping your lane position.', 'Å se mot høyre kantlinje bevarer nattsynet samtidig som du holder deg i feltet.']
+  },
+  {
+    c: ['Junctions', 'Kryss'],
+    q: ['Waiting to make an unprotected left turn across oncoming traffic, how should your front wheels be pointed?', 'Du venter på å svinge til venstre foran møtende trafikk. Hvordan bør forhjulene peke?'],
+    o: [
+      ['Straight ahead until you actually start turning.', 'Rett frem helt til du faktisk begynner å svinge.'],
+      ['Turned left so you can turn faster.', 'Svingt mot venstre så du kommer raskere av gårde.'],
+      ['Turned slightly right.', 'Svakt mot høyre.']
+    ],
+    w: ['If you are rear-ended with your wheels turned left, your car is pushed directly into oncoming traffic.', 'Blir du påkjørt bakfra med hjulene svingt mot venstre, skyves bilen rett ut i møtende trafikk.']
+  },
+  {
+    c: ['Large Vehicles', 'Store kjøretøy'],
+    q: ['After passing a large truck on a multi-lane road, when is it safe to pull back into its lane?', 'Når er det trygt å legge seg inn foran en stor lastebil etter forbikjøring?'],
+    o: [
+      ['When you can see the entire front of the truck in your rearview mirror.', 'Når du ser hele fronten av lastebilen i bakspeilet ditt.'],
+      ['As soon as your rear bumper clears its cab.', 'Med én gang bakfangeren din er forbi førerhuset.'],
+      ['Immediately after turning on your right signal.', 'Umiddelbart etter at du har skrudd på høyre blinklys.']
+    ],
+    w: ['Trucks need far longer stopping distances and have a blind spot directly in front of the cab.', 'Lastebiler har lang bremsestrekning og en blindsone rett foran førerhuset.']
+  },
+  {
+    c: ['Defensive Driving', 'Defensiv kjøring'],
+    q: ['Someone is tailgating you closely. What is the safest response?', 'En bil ligger helt oppi støtfangeren din. Hva er det tryggeste å gjøre?'],
+    o: [
+      ['Keep a steady speed and safely move aside or change lanes to let them pass.', 'Hold jevn fart og trekk trygt til side eller skift felt for å slippe dem forbi.'],
+      ['Tap your brakes to warn them.', 'Trykke raskt på bremsen for å advare dem.'],
+      ['Accelerate well above the speed limit.', 'Gi gass godt over fartsgrensen.']
+    ],
+    w: ['Never brake-check or speed up; maintain a 3–4 second buffer ahead so you never have to brake abruptly.', 'Ikke bråbrems eller øk farten; hold 3–4 sekunders luke foran slik at du slipper brå oppbremsing.']
+  },
+  {
+    c: ['Signs', 'Skilt'],
+    sign: 'danger_cross',
+    q: ['How should you drive in the next crossroad when you see this sign?', 'Hvordan bør du kjøre i neste kryss når du ser dette skiltet?'],
+    o: [
+      ['Keep a slow enough speed and check that crossing traffic actually gives way.', 'Holde lav nok fart og kontrollere at kryssende trafikk faktisk viker.'],
+      ['Keep full speed because crossing traffic must yield.', 'Holde full fart fordi kryssende trafikk har vikeplikt.'],
+      ['Always give way to traffic from the left and right.', 'Alltid vike for trafikk fra både venstre og høyre.']
+    ],
+    w: ['This sign warns of a dangerous crossroad — be ready to stop even though crossing traffic has an obligation to give way.', 'Skiltet varsler om farlig veikryss – vær klar til å stoppe selv om kryssende trafikk har vikeplikt.']
+  },
+  {
+    c: ['Signs', 'Skilt'],
+    sign: 'danger_cross_100',
+    q: ['What do these combined signs indicate?', 'Hva betyr denne skiltkombinasjonen?'],
+    o: [
+      ['You arrive at a dangerous crossroad 100 meters ahead.', 'Du kommer til et farlig veikryss om 100 meter.'],
+      ['You must give way to all traffic for the next 100 meters.', 'Du har vikeplikt for all trafikk de neste 100 meterne.'],
+      ['Level crossing without a gate 100 meters ahead.', 'Planovergang uten bom om 100 meter.']
+    ],
+    w: ['The warning triangle shows a dangerous crossroad, and the supplementary plate gives the distance (100 m).', 'Fareskiltet varsler farlig veikryss, og underskiltet angir avstanden (100 m).']
+  },
+  {
+    c: ['Signs', 'Skilt'],
+    sign: 'dir_marker',
+    q: ['What kind of sign is this?', 'Hva slags skilt er dette?'],
+    o: [
+      ['Directional marker (shows that the road curves to the right).', 'Retningsmarkering (viser at veien svinger til høyre).'],
+      ['Obstacle marker.', 'Hindermarkering.'],
+      ['Barrier marker.', 'Sperremarkering.']
+    ],
+    w: ['Directional markers warn about sharp bends and the course of the road; temporary ones may have yellow/white on red.', 'Retningsmarkeringer varsler krappe svinger og veiens forløp; midlertidige kan være gule/hvite på rød bunn.']
+  },
+  {
+    c: ['Signs', 'Skilt'],
+    sign: 'one_way',
+    q: ['You are on a two-lane street with this sign and need to turn left at the end. Where do you position?', 'Du kjører i en gate med to felt og dette skiltet, og skal svinge til venstre. Hvordan plasserer du deg?'],
+    o: [
+      ['Position the car in the left-hand lane.', 'Plasser bilen i venstre kjørefelt.'],
+      ['Position the car well into the right-hand lane.', 'Plasser bilen godt inn i høyre kjørefelt.'],
+      ['Always give way to all traffic when turning left.', 'Du må alltid vike for all annen trafikk ved venstresving.']
+    ],
+    w: ['In a one-way street, keep left when turning left so you do not block cars going straight or right — watch out for pedestrians and cyclists.', 'I enveiskjørt gate legger du deg til venstre før venstresving så du ikke hindrer biler som skal rett frem eller til høyre.']
+  },
+  {
+    c: ['Signs', 'Skilt'],
+    sign: 'no_park_before',
+    q: ['This combination of signs means…', 'Denne skiltkombinasjonen betyr…'],
+    o: [
+      ['No parking in front of (before) the sign.', 'Parkering forbudt før skiltet.'],
+      ['No stopping in front of the sign.', 'Stans forbudt før skiltet.'],
+      ['No parking past (after) the sign.', 'Parkering forbudt etter skiltet.']
+    ],
+    w: ['The downward arrow means the parking prohibition applies on the stretch before the sign and is lifted after it.', 'Pilen nedover betyr at parkeringsforbudet gjelder strekningen før skiltet, og oppheves etter skiltet.']
+  },
+  {
+    c: ['Signs', 'Skilt'],
+    sign: 'mandatory_ahead',
+    q: ['What does this blue circular sign mean?', 'Hva betyr dette blå runde skiltet?'],
+    o: [
+      ['Mandatory driving direction (must drive straight ahead).', 'Påbudt kjøreretning (du må kjøre rett frem).'],
+      ['One-way traffic.', 'Enveiskjøring.'],
+      ['Public transport lane.', 'Kollektivfelt.']
+    ],
+    w: ['Circular blue signs with white arrows indicate mandatory driving direction, unlike rectangular one-way street signs.', 'Runde blå skilt med hvit pil angir påbudt kjøreretning, i motsetning til rektangulære enveiskjøringsskilt.']
+  },
+  {
+    c: ['Signals', 'Signal'],
+    sign: 'lane_lights',
+    q: ['What is correct regarding these overhead lane control lights?', 'Hva er riktig om disse kjørefeltsignalene?'],
+    o: [
+      ['A yellow arrow indicates that the lane is closing and you must change lanes.', 'Gul pil betyr at feltet stenger og du må skifte felt i pilens retning.'],
+      ['A yellow arrow means the lane is open with caution.', 'Gul pil betyr at feltet kan brukes med forsiktighet.'],
+      ['These lights apply only to public transport.', 'Disse lysene gjelder bare kollektivtrafikk.']
+    ],
+    w: ['Red cross = lane closed; green arrow = lane open; yellow arrow = lane closing soon, merge in the arrow direction.', 'Rødt kryss = feltet er stengt; grønn pil = åpent; gul pil = feltet stenger snart, skift felt.']
+  },
+  {
+    c: ['Signs', 'Skilt'],
+    sign: 'dir_yellow',
+    q: ['What kind of destination does this yellow road sign indicate?', 'Hva slags mål viser dette gule veiskiltet til?'],
+    o: [
+      ['A geographic destination (on non-motorway roads).', 'Et geografisk mål (på andre veier enn motorvei).'],
+      ['A temporary road diversion.', 'En midlertidig omkjøring.'],
+      ['A tourist attraction.', 'En turistattraksjon.']
+    ],
+    w: ['Geographic direction signs are blue on motorways, yellow on other roads, white for non-geographic targets, and orange for temporary routes.', 'Geografiske veivisere er blå på motorvei, gule på andre veier, hvite for ikke-geografiske mål og oransje ved midlertidig skilting.']
+  },
+  {
+    c: ['Signs', 'Skilt'],
+    sign: 'radio_sign',
+    q: ['What is the purpose of this Radio sign?', 'Hva er hensikten med dette Radio-skiltet?'],
+    o: [
+      ['Encourages drivers to tune in so emergency services can reach them with traffic info.', 'Oppfordrer til å lytte på radio slik at nødetater kan nå deg med trafikkmeldinger.'],
+      ['Shows that listening to music improves reaction time.', 'Viser at musikk forbedrer reaksjonstiden.'],
+      ['Marks where local FM radio coverage ends.', 'Markerer hvor lokal radiodekning tar slutt.']
+    ],
+    w: ['Tuning to the posted frequency (often before tunnels) lets emergency services broadcast urgent warnings.', 'Ved å stille inn radioen (ofte før tunneler) kan nødetatene nå ut med viktige trafikkmeldinger.']
+  },
+  {
+    c: ['Signals', 'Signal'],
+    sign: 'ped_red',
+    q: ['Which statement about a red pedestrian traffic light is correct?', 'Hvilken påstand om rødt gangfeltlys er riktig?'],
+    o: [
+      ['Pedestrians and cyclists may cross on red if it causes no danger or hindrance.', 'Gående og syklende kan krysse på rødt hvis det ikke er til fare eller hinder.'],
+      ['Pedestrians are never allowed to cross on a red pedestrian signal.', 'Gående har aldri lov til å krysse på rødt lys.'],
+      ['A flashing green man means the traffic light is out of order.', 'Blinkende grønn mann betyr at lyskrysset er ute av drift.']
+    ],
+    w: ['In Norway, pedestrians/cyclists may cross on red pedestrian signal with extra caution, without hindering traffic.', 'I Norge kan gående og syklende krysse på rød mann dersom de viser ekstra aktsomhet og ikke hindrer trafikken.']
+  },
+  {
+    c: ['Priority', 'Vikeplikt'],
+    sign: 'left_turn_abc',
+    q: ['Car C is turning left and has to give way to…', 'Bil C skal svinge til venstre og har vikeplikt for…'],
+    o: [
+      ['Car A (oncoming traffic).', 'Bil A (møtende trafikk).'],
+      ['Both A and B.', 'Både A og B.'],
+      ['Nobody.', 'Ingen.']
+    ],
+    w: ['When turning left you must give way to oncoming traffic (A); B is on C’s left under normal right-hand rule.', 'Ved venstresving må du vike for møtende (A); B kommer fra venstre for C etter høyreregelen.']
+  },
+  {
+    c: ['Priority', 'Vikeplikt'],
+    sign: 'three_way_123',
+    q: ['Who has to give way in this unsigned 30-zone intersection?', 'Hvem har vikeplikt i dette uregulerte krysset i 30-sone?'],
+    o: [
+      ['1, 2, and 3 (all three must give way).', '1, 2 og 3 (alle tre har vikeplikt).'],
+      ['Only 1 and 2.', 'Bare 1 og 2.'],
+      ['Only 2 and 3.', 'Bare 2 og 3.']
+    ],
+    w: ['Car 1 yields to Car 2 from the right; Car 2 yields to Cyclist 3 from the right; Cyclist 3 turns left across Car 1’s lane and yields to Car 1.', 'Bil 1 viker for 2 fra høyre, 2 viker for syklist 3 fra høyre, og 3 svinger til venstre foran bil 1 og viker for 1.']
+  },
+  {
+    c: ['Parking & Stopping', 'Stans og parkering'],
+    q: ['Is it allowed to stop on the left side of a two-way road?', 'Er det lov å stanse på venstre side av veien?'],
+    o: [
+      ['Yes, as long as it does not cause danger or unnecessary hindrance.', 'Ja, dersom det ikke volder fare eller unødig hinder.'],
+      ['No, stopping is only permitted on the right side.', 'Nei, stans er bare tillatt på høyre side.'],
+      ['Only on one-way streets.', 'Bare i enveiskjørte gater.']
+    ],
+    w: ['Stopping on the left is legal if safe and non-obstructive, though you must always show extra care when crossing/re-entering.', 'Du kan stanse på venstre side hvis det ikke er til fare eller hinder, men vis stor aktsomhet.']
+  },
+  {
+    c: ['Priority', 'Vikeplikt'],
+    q: ['You have a yield sign and see a car from the left signalling right. How should you proceed?', 'Du har vikeplikt og ser en bil fra venstre som blinker til høyre. Hva gjør du?'],
+    o: [
+      ['Wait until you see the car reducing speed and positioning itself to turn.', 'Vent til du ser at bilen senker farten og plasserer seg for å svinge.'],
+      ['Pull out immediately since it is signalling right.', 'Kjør ut med én gang siden den blinker til høyre.'],
+      ['Wait until it has completely cleared the junction.', 'Vent alltid til den er helt ute av krysset.']
+    ],
+    w: ['Never trust indicators alone — wait for clear physical confirmation (slowing down and turning wheels).', 'Stol aldri på blinklys alene – vent på tydelig fartsreduksjon og plassering før du kjører.']
+  },
+  {
+    c: ['Emergency', 'Førstehjelp og ulykke'],
+    q: ['You arrive first at a traffic accident. What is the correct priority order?', 'Du kommer først til en trafikkulykke. Hva er riktig rekkefølge?'],
+    o: [
+      ['Secure the scene → Get an overview → Call 113 → Provide first aid.', 'Sikre skadestedet → Få oversikt → Varsle 113 → Gi førstehjelp.'],
+      ['Provide first aid → Call 113 → Secure the scene.', 'Gi førstehjelp → Varsle 113 → Sikre skadestedet.'],
+      ['Call 113 → Move all vehicles → Get an overview.', 'Varsle 113 → Flytt alle biler → Få oversikt.']
+    ],
+    w: ['Always secure the scene first (vest, hazards, warning triangle) so no secondary collisions occur.', 'Sikre alltid skadestedet først (refleksvest, nødblink, varseltrekant) for å hindre nye ulykker.']
+  },
+  {
+    c: ['Directional Signs', 'Vegvisningsskilt'],
+    sign: 'dir_blue',
+    q: ['When do geographic directional signs have a blue background with white text?', 'Når har geografiske vegvisningsskilt blå bunn og hvit tekst?'],
+    o: [
+      ['On motorways (motorveg).', 'På motorveg.'],
+      ['On all county roads (fylkesveg).', 'På alle fylkesveger.'],
+      ['For temporary detours.', 'Ved midlertidig omkjøring.']
+    ],
+    w: ['Under Skiltforskriften § 15, geographic targets use blue/white on motorways and yellow/black on other roads.', 'Etter skiltforskriften § 15 har geografiske mål blå bunn og hvit tekst på motorveg, og gul bunn med svart tekst på andre veger.']
+  },
+  {
+    c: ['Directional Signs', 'Vegvisningsskilt'],
+    sign: 'dir_orange',
+    q: ['What does an orange directional sign with black text indicate?', 'Hva betyr et oransje vegvisningsskilt med svart tekst?'],
+    o: [
+      ['Temporary directional guidance (e.g., detour during roadworks).', 'Midlertidig vegvisning (for eksempel omkjøring ved vegarbeid).'],
+      ['A tourist attraction.', 'Et turistmål.'],
+      ['A route for dangerous goods only.', 'En rute kun for farlig gods.']
+    ],
+    w: ['Skiltforskriften § 15 reserves orange background with black text for temporary directional signs and detours.', 'Skiltforskriften § 15 bruker oransje bunn og svart tekst til midlertidig vegvisning og omkjøring.']
+  },
+  {
+    c: ['Directional Signs', 'Vegvisningsskilt'],
+    sign: 'dir_brown',
+    q: ['What does a brown directional sign with white text indicate?', 'Hva betyr et brunt vegvisningsskilt med hvit tekst?'],
+    o: [
+      ['A destination of special interest for tourist traffic.', 'Et mål av særlig interesse for turisttrafikk.'],
+      ['A private forest road.', 'En privat skogsbilveg.'],
+      ['A heavy-vehicle rest area only.', 'Kun rasteplass for tunge kjøretøy.']
+    ],
+    w: ['Brown background with white text is used for tourist destinations and sights under Skiltforskriften § 15.', 'Brun bunn og hvit tekst brukes til severdigheter og mål av særlig interesse for turisttrafikk.']
+  },
+  {
+    c: ['Directional Signs', 'Vegvisningsskilt'],
+    sign: 'dir_white',
+    q: ['What type of destination has a white directional sign with black text?', 'Hvilken type mål har hvitt vegvisningsskilt med svart tekst?'],
+    o: [
+      ['Non-geographic local targets (e.g., hospital, ferry terminal, industrial area).', 'Ikke-geografiske mål (for eksempel sykehus, ferjekai, industriområde).'],
+      ['Motorway exits to major cities.', 'Motorvegavkjøringer til større byer.'],
+      ['Temporary road closures.', 'Midlertidig stengte veger.']
+    ],
+    w: ['Local facilities and non-geographic targets use white background with black text.', 'Andre mål enn geografiske stedsnavn vises med hvit bunn og svart tekst.']
+  },
+  {
+    c: ['Directional Signs', 'Vegvisningsskilt'],
+    sign: 'route_dash',
+    q: ['What does the dashed white border around this green E6 route sign (723) mean?', 'Hva betyr den stiplede hvite rammen rundt dette grønne E6-skiltet (723)?'],
+    o: [
+      ['The road you are on leads to E6 (you are not on E6 itself yet).', 'Vegen du kjører på leder til E6 (du er ikke på selve E6 ennå).'],
+      ['E6 is closed ahead.', 'E6 er stengt lenger fremme.'],
+      ['E6 is a county road (fylkesveg).', 'E6 er en fylkesveg.']
+    ],
+    w: ['A solid border means you are on the numbered route; a dashed border means the route leads to it.', 'Hel ramme betyr at du er på selve vegen, mens stiplet ramme betyr at vegen leder til den angitte ruten.']
+  },
+  {
+    c: ['Directional Signs', 'Vegvisningsskilt'],
+    q: ['How can you tell a numbered county road (fylkesveg) route sign (723) from a national/European road?', 'Hvordan ser du forskjell på et vegruteskilt (723) for fylkesveg og riks-/europaveg?'],
+    o: [
+      ['County roads are white with black text; European and national roads are green with white text.', 'Fylkesveg har hvit bunn og svart tekst; europaveg og riksveg har grønn bunn og hvit tekst.'],
+      ['County roads are yellow with black text.', 'Fylkesveg har gul bunn og svart tekst.'],
+      ['County roads are blue with white text.', 'Fylkesveg har blå bunn og hvit tekst.']
+    ],
+    w: ['Under Skiltforskriften § 16 (sign 723), state roads (E/Rv) are green/white while numbered county roads (Fv) are white/black.', 'Etter skiltforskriften § 16 (skilt 723) har europaveg og riksveg grønn bunn med hvit tekst, mens fylkesveg har hvit bunn med svart tekst.']
+  },
+  {
+    c: ['Directional Signs', 'Vegvisningsskilt'],
+    sign: 'dir_dist',
+    q: ['What does this yellow distance sign (725) show?', 'Hva viser dette gule avstandsskiltet (725)?'],
+    o: [
+      ['Distance in kilometres to the listed geographic destinations along the road.', 'Avstanden i kilometer til de angitte geografiske målene langs vegen.'],
+      ['Speed limits for the next two towns.', 'Fartsgrensene i de to neste tettstedene.'],
+      ['Road numbers for Voss and Bergen.', 'Vegnumrene til Voss og Bergen.']
+    ],
+    w: ['Sign 725 (Avstandsskilt) shows the remaining distance in kilometres to each destination.', 'Skilt 725 (Avstandsskilt) angir avstanden i kilometer til de oppførte reisemålene.']
+  },
+  {
+    c: ['Motorway', 'Motorvei'],
+    sign: 'mway_start',
+    q: ['Which vehicles are permitted after passing this Motorway sign (502)?', 'Hvilke kjøretøy har lov til å kjøre etter dette motorvegskiltet (502)?'],
+    o: [
+      ['Only motor vehicles constructed to travel at least 40 km/h on level road.', 'Bare motorvogner som lovlig kan kjøre i minst 40 km/t på vannrett veg.'],
+      ['All motor vehicles including mopeds and tractors.', 'Alle motorvogner, inkludert mopeder og traktorer.'],
+      ['Cars, buses, and bicycles on the hard shoulder.', 'Biler, busser og syklister på vegskulderen.']
+    ],
+    w: ['Pedestrians, cyclists, mopeds, and slow vehicles under 40 km/h are prohibited on motorways.', 'Gående, syklende, mopeder og kjøretøy under 40 km/t er forbudt på motorveg.']
+  },
+  {
+    c: ['Motorway', 'Motorvei'],
+    sign: 'mway_end',
+    q: ['What does this sign (504) indicate?', 'Hva betyr dette skiltet (504)?'],
+    o: [
+      ['End of motorway — prepare for lower speed limits, junctions, or oncoming traffic.', 'Slutt på motorveg – vær forberedt på lavere fartsgrense, kryss eller møtende trafikk.'],
+      ['Motorway begins in 500 meters.', 'Motorveg begynner om 500 meter.'],
+      ['No overtaking ahead.', 'Forbikjøring forbudt lenger fremme.']
+    ],
+    w: ['After the motorway ends, speed and road geometry change quickly; adapt your speed and scanning early.', 'Når motorvegen tar slutt, endres fart og vegstandard raskt – tilpass farten og se langt frem.']
+  },
+  {
+    c: ['Motorway', 'Motorvei'],
+    sign: 'motor_road',
+    q: ['How does a Motor Vehicle Road (503) differ from a Motorway (502)?', 'Hvordan skiller motortrafikkveg (503) seg fra motorveg (502)?'],
+    o: [
+      ['It may have at-grade crossroads, roundabouts, or traffic lights and no physical center divider.', 'Den kan ha plankryss, rundkjøringer eller lyskryss og trenger ikke fysisk midtdeler.'],
+      ['Mopeds and bicycles are permitted on a motor vehicle road.', 'Mopeder og sykler er tillatt på motortrafikkveg.'],
+      ['Direct driveway access from houses is allowed.', 'Direkte avkjørsler fra eiendommer er tillatt.']
+    ],
+    w: ['Both ban slow vehicles, mopeds, bikes, and direct driveways, but motortrafikkveg can have at-grade junctions.', 'Begge forbyr sakte kjøretøy, moped, sykkel og avkjørsler, men motortrafikkveg kan ha kryss i plan.']
+  },
+  {
+    c: ['Motorway', 'Motorvei'],
+    sign: 'merge_sign',
+    q: ['When two lanes merge as shown on this sign (530), how should drivers behave?', 'Når to felt fletter sammen slik skiltet (530) viser, hvordan skal førerne opptre?'],
+    o: [
+      ['Adjust speed and merge alternately with mutual consideration (zipper merge).', 'Tilpasse farten og flette vekselvis med gjensidig hensyn.'],
+      ['Traffic in the left lane must always stop completely.', 'Trafikken i venstre felt må alltid stoppe helt.'],
+      ['Accelerate to get ahead of every car in the right lane.', 'Gi gass for å komme foran alle bilene i høyre felt.']
+    ],
+    w: ['At a lane reduction (sammenfletting), both lanes share responsibility to adjust speed and merge smoothly one-by-one.', 'Ved sammenfletting har begge felt ansvar for å tilpasse farten og flette smidig inn annenhver bil.']
+  },
+  {
+    c: ['Motorway', 'Motorvei'],
+    sign: 'exit_mway',
+    q: ['You are taking this motorway exit. Where should you slow down to exit speed?', 'Du skal ta denne avkjøringen på motorveien. Hvor bør du bremse ned?'],
+    o: [
+      ['Signal right, move into the exit lane first, and decelerate there.', 'Blink til høyre, legg deg over i avkjøringsfeltet først, og brems der.'],
+      ['Brake down to 50 km/h while still in the main motorway lane.', 'Brems ned til 50 km/t mens du fortsatt ligger i hovedfeltet.'],
+      ['Signal only after you have entered the exit ramp.', 'Blink først etter at du har kjørt inn på avkjøringsrampen.']
+    ],
+    w: ['Braking in the main motorway lane creates rear-end collision risk; keep speed until you are in the deceleration lane.', 'Å bremse i hovedfeltet på motorveien skaper fare for påkjørsel bakfra – hold farten til du er inne i avkjøringsfeltet.']
   }
 ];

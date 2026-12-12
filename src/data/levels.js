@@ -99,6 +99,17 @@ export const LEVELS = [
       'Merge from the on-ramp, keep right, overtake a truck and take the exit.',
       'Flett inn fra påkjøringen, hold til høyre, kjør forbi en lastebil og ta avkjøringen.'
     ]
+  },
+  {
+    id: 'parking',
+    kind: 'road',
+    ic: 'park',
+    no: 'Parkering & rygging',
+    en: 'Parking & bay control',
+    d: [
+      'Low-speed control: stop at a crossing, signal, check mirrors and park cleanly inside the marked bay.',
+      'Lavfartskontroll: stopp for gangfelt, blink, sjekk speil og parker pent i oppmerket luke.'
+    ]
   }
 ];
 
@@ -115,7 +126,8 @@ export const TOUR_STAGES = [
 export const SPEC = {
   landevei: { nS: 1, nO: 1, W: 34, M: 0, sh: 10, walk: 0 },
   motorvei: { nS: 2, nO: 2, W: 32, M: 24, sh: 16, walk: 0 },
-  by: { nS: 2, nO: 2, W: 30, M: 4, sh: 0, walk: 22 }
+  by: { nS: 2, nO: 2, W: 30, M: 4, sh: 0, walk: 22 },
+  parking: { nS: 1, nO: 1, W: 36, M: 0, sh: 26, walk: 16 }
 };
 
 export const RCFG = {
@@ -146,12 +158,12 @@ export const RCFG = {
     end: 6950,
     start: { lane: 0, kmh: 60 },
     signs: [[5000, 'moose']],
-    instr: 'Følg veien. Kjør forbi traktoren når det er trygt og lovlig.',
+    instr: ['Follow the road. Overtake the tractor when it is safe and legal.', 'Følg veien. Kjør forbi traktoren når det er trygt og lovlig.'],
     msgs: [
-      [0, ['Follow the road · 80 km/h', 'Følg veien · 80 km/t'], 'Følg veien.'],
-      [1700, ['Overtake when safe & legal', 'Kjør forbi når det er trygt'], 'Kjør forbi traktoren når det er trygt og lovlig.'],
-      [3200, ['Village · 60 km/h', 'Tettsted · 60 km/t'], 'Nå kommer vi inn i et tettsted.'],
-      [4900, ['Watch for wildlife', 'Se opp for vilt'], 'Følg med på viltet.']
+      [0, ['Follow the road · 80 km/h', 'Følg veien · 80 km/t'], ['Follow the road.', 'Følg veien.']],
+      [1700, ['Overtake when safe & legal', 'Kjør forbi når det er trygt'], ['Overtake the tractor when it is safe and legal.', 'Kjør forbi traktoren når det er trygt og lovlig.']],
+      [3200, ['Village · 60 km/h', 'Tettsted · 60 km/t'], ['Now entering a village.', 'Nå kommer vi inn i et tettsted.']],
+      [4900, ['Watch for wildlife', 'Se opp for vilt'], ['Watch out for wildlife.', 'Følg med på viltet.']]
     ],
     tips: [
       ['Solid yellow centre line: no overtaking. Stay behind the tractor at a safe distance.', 'Heltrukken gul midtlinje: forbikjøring forbudt. Hold avstand bak traktoren.'],
@@ -180,11 +192,11 @@ export const RCFG = {
     start: { lane: -1, kmh: 55 },
     signs: [[160, 'mway'], [3700, 'dir'], [4250, 'dir']],
     end: null,
-    instr: 'Kjør ut på motorveien. Ta avkjøringen mot Asker.',
+    instr: ['Merge onto the motorway. Take the exit towards Asker.', 'Kjør ut på motorveien. Ta avkjøringen mot Asker.'],
     msgs: [
-      [0, ['Merge onto the motorway', 'Kjør inn på motorveien'], 'Kjør inn på motorveien.'],
-      [1300, ['Keep right · overtake if needed', 'Hold til høyre · kjør forbi ved behov'], 'Hold deg i høyre felt, og kjør forbi ved behov.'],
-      [3500, ['Exit towards Asker', 'Avkjøring mot Asker'], 'Ta neste avkjøring mot Asker.']
+      [0, ['Merge onto the motorway', 'Kjør inn på motorveien'], ['Merge onto the motorway.', 'Kjør inn på motorveien.']],
+      [1300, ['Keep right · overtake if needed', 'Hold til høyre · kjør forbi ved behov'], ['Keep to the right lane, and overtake if needed.', 'Hold deg i høyre felt, og kjør forbi ved behov.']],
+      [3500, ['Exit towards Asker', 'Avkjøring mot Asker'], ['Take the next exit towards Asker.', 'Ta neste avkjøring mot Asker.']]
     ],
     tips: [
       ['On the ramp: speed up to match motorway traffic (80–100 km/h). Merging too slowly is a classic fail.', 'På rampen: øk farten til motorveitrafikken (80–100 km/t). For lav fart ved innfletting er en klassisk strykgrunn.'],
@@ -209,11 +221,11 @@ export const RCFG = {
     start: { lane: 0, kmh: 35 },
     signs: [[2270, 'bus'], [700, 'stop'], [1210, 'cross']],
     turnLimit: 30,
-    instr: 'Kjør rett frem, og sving til venstre i det andre lyskrysset mot Sentrum.',
+    instr: ['Drive straight ahead, and turn left at the second traffic light towards Sentrum.', 'Kjør rett frem, og sving til venstre i det andre lyskrysset mot Sentrum.'],
     msgs: [
-      [0, ['Straight on · 50 km/h', 'Rett frem · 50 km/t'], 'Kjør rett frem.'],
-      [1950, ['Bus lane ahead — use the left lane', 'Kollektivfelt – bruk venstre felt'], 'Høyre felt blir kollektivfelt. Bruk venstre felt.'],
-      [2650, ['Turn left at the lights', 'Sving til venstre i lyskrysset'], 'I lyskrysset skal du svinge til venstre mot Sentrum.']
+      [0, ['Straight on · 50 km/h', 'Rett frem · 50 km/t'], ['Drive straight ahead.', 'Kjør rett frem.']],
+      [1950, ['Bus lane ahead — use the left lane', 'Kollektivfelt – bruk venstre felt'], ['The right lane becomes a bus lane. Use the left lane.', 'Høyre felt blir kollektivfelt. Bruk venstre felt.']],
+      [2650, ['Turn left at the lights', 'Sving til venstre i lyskrysset'], ['At the traffic light, turn left towards Sentrum.', 'I lyskrysset skal du svinge til venstre mot Sentrum.']]
     ],
     tips: [
       ['On roads of 60 km/h or less you must let a bus out when it signals from a stop.', 'På veier med 60 km/t eller lavere skal du slippe ut bussen når den blinker ut fra holdeplassen.'],
@@ -221,6 +233,28 @@ export const RCFG = {
       ['Red: stop at the line. Amber: stop if you safely can.', 'Rødt: stopp ved linjen. Gult: stopp hvis du kan gjøre det trygt.'],
       ['The right lane becomes a bus lane (kollektivfelt): move left in good time.', 'Høyre felt blir kollektivfelt: bytt til venstre felt i god tid.'],
       ['Left turn: left lane, signal left, drive into the junction on green and give way to oncoming traffic before turning (◀).', 'Venstresving: venstre felt, blink venstre, kjør inn i krysset på grønt og vik for møtende før du svinger (◀).']
+    ]
+  }),
+  parking: () => ({
+    path: [['S', 1350]],
+    limits: [[0, 30]],
+    crossings: [420],
+    pedRate: [4, 5],
+    parkBay: { s0: 780, s1: 940, d: 49 },
+    onc: [5, 8],
+    oncKmh: 28,
+    start: { lane: 0, kmh: 22 },
+    signs: [[380, 'cross']],
+    end: 1120,
+    instr: ['Drive calmly in the 30 zone and park in the marked bay on the right.', 'Kjør rolig i 30-sonen og parker i den ledige luken på høyre side.'],
+    msgs: [
+      [0, ['30 km/h zone · watch for pedestrians', '30-sone · følg med på gående'], ['Drive calmly in the 30 zone.', 'Kjør rolig i 30-sonen.']],
+      [520, ['Signal right, check right (D), then ▶ into the bay', 'Blink høyre, sjekk høyre (D), så ▶ inn i luken'], ['Park in the empty bay on the right.', 'Parker i den ledige luken på høyre side.']]
+    ],
+    tips: [
+      ['Keep speed at or below 30 km/h and stop for pedestrians at the crossing.', 'Hold maks 30 km/t og stopp for gående ved gangfeltet.'],
+      ['Before pulling into the bay: signal right (E), tap shoulder check (D), then tap ▶.', 'Før du svinger inn i luken: blink høyre (E), ta skulderblikk (D), så trykk ▶.'],
+      ['Brake to a full stop inside the marked bay between the parked cars.', 'Brems helt ned til full stans inne i den oppmerkede luken.']
     ]
   })
 };

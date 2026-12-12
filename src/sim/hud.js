@@ -1,6 +1,6 @@
 import { $, $$, kmh, D2R } from '../core/utils.js';
-import { getLang, tr, store } from '../core/store.js';
-import { SND, audio } from '../core/audio.js';
+import { getLang, tr, store, PROG, saveProg } from '../core/store.js';
+import { SND, audio, stopSpeech } from '../core/audio.js';
 import { toast } from '../core/fx.js';
 import { S } from '../data/i18n.js';
 import { STAR } from '../data/icons.js';
@@ -23,7 +23,7 @@ export function miniMap() {
   path += ` L${pt(a1, 21)} L${pt(sim.ARMS[ae].t + 9, 47)}`;
   const mini = $('#mini');
   if (!mini) return;
-  mini.innerHTML = `<g stroke="currentColor" stroke-width="13" opacity=".22" stroke-linecap="round">${sim.ARMS.map((a) => `<path d="M${pt(a.t, 24)}L${pt(a.t, 47)}"/>`).join('')}</g><circle r="21" fill="none" stroke="currentColor" stroke-width="13" opacity=".22"/><circle r="11" fill="var(--sage)" stroke="currentColor" stroke-width="1.5"/><path d="${path}" fill="none" stroke="var(--tan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${(47 * Math.cos((sim.ARMS[0].t - 9) * D2R)).toFixed(1)}" cy="${(47 * Math.sin((sim.ARMS[0].t - 9) * D2R)).toFixed(1)}" r="5" fill="var(--blue)" stroke="currentColor" stroke-width="1.2"/>`;
+  mini.innerHTML = `<g stroke="currentColor" stroke-width="13" opacity=".22" stroke-linecap="round">${sim.ARMS.map((a) => `<path d="M${pt(a.t, 24)}L${pt(a.t, 47)}"/>`).join('')}</g><circle r="21" fill="none" stroke="currentColor" stroke-width="13" opacity=".22"/><circle r="11" fill="var(--sage)" stroke="currentColor" stroke-width="1.5"/>${sim.navPromptsOnly ? '' : `<path d="${path}" fill="none" stroke="var(--tan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}<circle cx="${(47 * Math.cos((sim.ARMS[0].t - 9) * D2R)).toFixed(1)}" cy="${(47 * Math.sin((sim.ARMS[0].t - 9) * D2R)).toFixed(1)}" r="5" fill="var(--blue)" stroke="currentColor" stroke-width="1.2"/>`;
   const tTitle = $('#t-title');
   if (tTitle) tTitle.textContent = `${LANG === 'no' ? tn + '.' : ['', '1st', '2nd', '3rd', '4th'][tn]} ${tr(['exit', 'avkjøring'])} · ${sim.LV.names[ae]}`;
   const modep = $('#modep');
@@ -68,6 +68,58 @@ function hint() {
 let lastH = '';
 const SPD_LEN = 195;
 const RPM_LEN = 185;
+let WU = null;
+
+export function startWarmup() {
+  const w = $('#warmup');
+  if (!w) return;
+  if (PROG.onboarded || sim.demo || sim.exam) {
+    w.hidden = true;
+    WU = null;
+    return;
+  }
+  WU = { gas: false, brake: false, sig: false, look: false };
+  renderWarmup();
+  w.hidden = false;
+}
+
+export function hideWarmup() {
+  const w = $('#warmup');
+  if (w) w.hidden = true;
+  WU = null;
+}
+
+function renderWarmup() {
+  const w = $('#warmup');
+  if (!w || !WU) return;
+  w.innerHTML = `<div class="wu-head"><b>${tr(['Quick Controls Warm-up', 'Rask kontroll-oppvarming'])}</b><button type="button" class="wu-skip" id="wuskip">${tr(['Skip', 'Hopp over'])}</button></div><div class="wu-steps"><span class="${WU.gas ? 'ok' : ''}">1. ${tr(['Gas (↑/W)', 'Gass (↑/W)'])}</span><span class="${WU.brake ? 'ok' : ''}">2. ${tr(['Brake (↓/S)', 'Brems (↓/S)'])}</span><span class="${WU.sig ? 'ok' : ''}">3. ${tr(['Signal (Q/E)', 'Blink (Q/E)'])}</span><span class="${WU.look ? 'ok' : ''}">4. ${tr(['Check (A/D)', 'Sjekk (A/D)'])}</span></div>`;
+  const sk = $('#wuskip');
+  if (sk) {
+    sk.onclick = () => {
+      PROG.onboarded = true;
+      saveProg();
+      hideWarmup();
+    };
+  }
+}
+
+function updateWarmup() {
+  if (!WU || sim.paused || sim.demo) return;
+  let changed = false;
+  if (!WU.gas && sim.inp.gas) { WU.gas = true; changed = true; }
+  if (!WU.brake && sim.inp.brake) { WU.brake = true; changed = true; }
+  if (!WU.sig && sim.P.sig) { WU.sig = true; changed = true; }
+  if (!WU.look && ((sim.P.look?.L ?? -99) > 0 || (sim.P.look?.R ?? -99) > 0)) { WU.look = true; changed = true; }
+  if (changed) {
+    renderWarmup();
+    if (WU.gas && WU.brake && WU.sig && WU.look) {
+      PROG.onboarded = true;
+      saveProg();
+      toast(tr(['Controls mastered — good luck!', 'Kontrollene på plass – lykke til!']));
+      setTimeout(hideWarmup, 1200);
+    }
+  }
+}
 export function hud() {
   if (!sim.P) return;
   const vKmh = Math.round(kmh(sim.P.v));
@@ -97,8 +149,23 @@ export function hud() {
   } else if ($('.limit').textContent !== '50') {
     $('.limit').textContent = '50';
   }
+  const sigReady = !!(sim.P.sig && sim.T - sim.P.sigT >= 0.8);
   $('#sigL').classList.toggle('on', sim.P.sig === 'L');
   $('#sigR').classList.toggle('on', sim.P.sig === 'R');
+  $('#sigL').classList.toggle('ready', sim.P.sig === 'L' && sigReady);
+  $('#sigR').classList.toggle('ready', sim.P.sig === 'R' && sigReady);
+  const chkL = sim.T - (sim.P.look?.L ?? -99) < 3;
+  const chkR = sim.T - (sim.P.look?.R ?? -99) < 3;
+  const lookLB = $('[data-act="lookL"]');
+  const lookRB = $('[data-act="lookR"]');
+  if (lookLB) lookLB.classList.toggle('checked', chkL);
+  if (lookRB) lookRB.classList.toggle('checked', chkR);
+  const drv = $('#drive');
+  if (drv) {
+    drv.classList.toggle('wx-rain', sim.weather === 'rain');
+    drv.classList.toggle('wx-dusk', sim.weather === 'dusk');
+  }
+  updateWarmup();
   const w = sim.P.mode === 'ring' && !isInner(sim.P) && windowN();
   $('#laneR').classList.toggle('go', !!w);
   $('#laneR-t').textContent = tr(w ? S.exit : S.lane);
@@ -166,6 +233,7 @@ export function bindDriveControls() {
       SND.on = !SND.on;
       store.set('snd', SND.on);
       if (SND.on) audio();
+      else stopSpeech();
       sndb.innerHTML = sndIcon();
     });
   }

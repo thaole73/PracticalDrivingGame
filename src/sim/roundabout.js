@@ -699,7 +699,8 @@ export function playerStep(dt) {
     br = P.v > sim.A.tv + 3 || (sim.A.tv < 1 && P.v > 0);
   }
   P.braking = br;
-  P.v += gas ? 32 * dt : br ? -62 * dt : -1.6 * dt;
+  const brDecel = sim.weather === 'rain' ? -45 : -62;
+  P.v += gas ? 32 * dt : br ? brDecel * dt : -1.6 * dt;
   P.v = clamp(P.v, 0, 95);
   move(P, dt);
 }

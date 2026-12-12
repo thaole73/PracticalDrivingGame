@@ -11,14 +11,21 @@ describe('road simulation', () => {
   });
 
   it('autopilot completes City centre (by) with zero fail faults and stays on road', () => {
-    const res = runAutopilot({ levelId: 'by', maxSeconds: 160 });
+    const res = runAutopilot({ levelId: 'by', maxSeconds: 260 });
     expect(res.done).toBe(true);
     expect(res.fails).toEqual([]);
     expect(res.offroadSamples).toEqual([]);
-  }, 15000);
+  }, 30000);
 
   it('autopilot completes Motorway (motorvei) with zero fail faults and stays on road', () => {
     const res = runAutopilot({ levelId: 'motorvei', maxSeconds: 120 });
+    expect(res.done).toBe(true);
+    expect(res.fails).toEqual([]);
+    expect(res.offroadSamples).toEqual([]);
+  });
+
+  it('autopilot completes Parking & bay control (parking) with zero fail faults and stays on road', () => {
+    const res = runAutopilot({ levelId: 'parking', maxSeconds: 90 });
     expect(res.done).toBe(true);
     expect(res.fails).toEqual([]);
     expect(res.offroadSamples).toEqual([]);

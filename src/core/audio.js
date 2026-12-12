@@ -1,4 +1,4 @@
-import { store } from './store.js';
+import { store, getLang } from './store.js';
 
 export const SND = { ctx: null, on: store.get('snd', true), eng: null };
 
@@ -50,5 +50,32 @@ export function sfx(k) {
     tone(330, 0.36, 'sine', 0.06, 0.18);
   } else if (k === 'click') {
     tone(660, 0.03, 'sine', 0.03);
+  }
+}
+
+export function stopSpeech() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+  } catch {
+    // Ignore speech synthesis errors
+  }
+}
+
+export function speak(text, lang) {
+  if (!SND.on || !text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const l = lang || getLang();
+    u.lang = l === 'no' ? 'nb-NO' : 'en-US';
+    u.rate = 0.96;
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(l === 'no' ? 'nb' : 'en'));
+    if (match) u.voice = match;
+    synth.speak(u);
+  } catch {
+    // Ignore speech synthesis errors in unsupported environments
   }
 }

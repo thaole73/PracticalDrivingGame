@@ -4,6 +4,7 @@ import { THEORY } from '../../src/data/theory.js';
 import { PARTS, POLESTAR_PARTS, CAR_BRANDS } from '../../src/data/parts.js';
 import { F, REW, PEN } from '../../src/data/faults.js';
 import { LEVELS, TOUR_STAGES, SPEC, RCFG } from '../../src/data/levels.js';
+import { SITUATIONS } from '../../src/data/situations.js';
 import { SIGN } from '../../src/data/icons.js';
 
 const isBilingual = (v) => Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && typeof v[1] === 'string';
@@ -64,7 +65,7 @@ describe('data integrity', () => {
   });
 
   it('all LEVELS are properly configured', () => {
-    expect(LEVELS.length).toBe(7);
+    expect(LEVELS.length).toBe(8);
     for (const lvl of LEVELS) {
       expect(isBilingual(lvl.d)).toBe(true);
       if (lvl.kind === 'road') {
@@ -87,6 +88,18 @@ describe('data integrity', () => {
       expect(lvl).toBeDefined();
       expect(isBilingual(st.title)).toBe(true);
       expect(st.task).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('all 10 SITUATIONS have bilingual content, steps, and valid target levels', () => {
+    expect(SITUATIONS.length).toBe(10);
+    const validTargets = new Set([...LEVELS.map((l) => l.id), 'theory', 'safety', 'fam']);
+    for (const s of SITUATIONS) {
+      expect(isBilingual(s.title)).toBe(true);
+      expect(isBilingual(s.summary)).toBe(true);
+      expect(s.steps.length).toBe(3);
+      s.steps.forEach((step) => expect(isBilingual(step)).toBe(true));
+      expect(validTargets.has(s.level)).toBe(true);
     }
   });
 });

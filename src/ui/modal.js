@@ -1,6 +1,6 @@
 import { $ } from '../core/utils.js';
-import { store, PROG, saveProg } from '../core/store.js';
-import { audio } from '../core/audio.js';
+import { store, resetProg, PROG, saveProg, addXP } from '../core/store.js';
+import { audio, speak } from '../core/audio.js';
 import { LEVELS } from '../data/levels.js';
 import { sim } from '../sim/state.js';
 
@@ -31,6 +31,29 @@ export function bindModalEvents() {
   const sheet = $('#sheet');
   if (!sheet) return;
   sheet.addEventListener('click', (e) => {
+    const sayBtn = e.target.closest('[data-say]');
+    if (sayBtn) {
+      audio();
+      speak(decodeURIComponent(sayBtn.dataset.say), sayBtn.dataset.saylang || undefined);
+      return;
+    }
+    const rs = e.target.closest('[data-revsit]');
+    if (rs) {
+      const id = rs.dataset.revsit;
+      if (!PROG.reviewedSituations) PROG.reviewedSituations = {};
+      if (!PROG.reviewedSituations[id]) {
+        PROG.reviewedSituations[id] = 1;
+        addXP(5);
+        saveProg();
+      }
+      modal(lastModal);
+      sim.hooks.renderMenu();
+      return;
+    }
+    if (e.target.closest('[data-go]')) {
+      closeModal();
+      return;
+    }
     const x = e.target.closest('[data-exit]');
     if (x) {
       sim.task = +x.dataset.exit;
@@ -50,11 +73,19 @@ export function bindModalEvents() {
       modal(lastModal);
       return;
     }
+    const wx = e.target.closest('[data-wx]');
+    if (wx) {
+      sim.weather = wx.dataset.wx;
+      modal(lastModal);
+      return;
+    }
     const m = e.target.closest('[data-m]');
     if (!m) return;
     const a = m.dataset.m;
     const h = $('#hints');
     if (h) sim.hints = h.checked;
+    const nv = $('#navonly');
+    if (nv) sim.navPromptsOnly = nv.checked;
     audio();
     if (a === 'xclose') {
       const alt = $('#sheet [data-m="close"], #sheet [data-m="resume"], #sheet [data-m="keep"]');
@@ -70,13 +101,11 @@ export function bindModalEvents() {
     }
     if (a === 'close') closeModal();
     else if (a === 'doreset') {
-      PROG.xp = 0;
-      PROG.stars = {};
-      PROG.best = {};
-      saveProg();
+      resetProg();
       closeModal();
       sim.hooks.renderMenu();
     } else if (a === 'start' || a === 'retry') sim.hooks.startRun(false);
+    else if (a === 'rewind') sim.hooks.rewind?.();
     else if (a === 'demo') sim.hooks.startRun(true);
     else if (a === 'exam') sim.hooks.go('exam');
     else if (a === 'nextstage') sim.hooks.nextTourStage();

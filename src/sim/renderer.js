@@ -53,31 +53,42 @@ const isDark = () => {
   return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
 };
 
+function getPalette() {
+  const base = isDark() ? PD : PL;
+  if (sim.weather !== 'rain') return base;
+  return isDark()
+    ? { ...base, road: '#3a3d45', grass: '#2f3a2e', grass2: '#364235', apron: '#504e4b' }
+    : { ...base, road: '#8c9099', grass: '#a9b597', grass2: '#b3bf9f', apron: '#c4c0ba' };
+}
+
 function camera(W, H, ch, sc, dpr) {
   const P = sim.P;
   const cam = sim.cam;
   $('#drive').classList.toggle('pb', sim.PB);
   if (sim.PB) {
-    cam.x += (P.x - cam.x) * 0.35;
-    cam.y += (P.y - cam.y) * 0.35;
+    const spd = kmh(P.v);
+    const ahead = 55 + spd * 0.85;
+    const tx = P.x + Math.cos(P.hr) * ahead;
+    const ty = P.y + Math.sin(P.hr) * ahead;
+    cam.x += (tx - cam.x) * 0.28;
+    cam.y += (ty - cam.y) * 0.28;
     const ta = -P.hr - Math.PI / 2;
     if (cam.a == null) cam.a = ta;
     cam.a += angDiff(ta, cam.a) * 0.14;
-    const Ws = Math.min(W / 1.7, 460);
-    const Hs = H / 1.75;
-    const spd = kmh(P.v);
-    const k = (Ws / 125) * 0.92 * clamp(1.12 - spd / 240, 0.48, 1);
+    const Ws = Math.min(W / 1.8, 460);
+    const Hs = H / 2.6;
+    const k = (Ws / 125) * 0.78 * clamp(1.08 - spd / 260, 0.52, 0.96);
     const c = Math.cos(cam.a) * k;
     const s = Math.sin(cam.a) * k;
     const ax = W / 2;
-    const ctrlH = $('#controls') ? $('#controls').offsetHeight : 136;
-    const hp = Math.max(Hs * 0.34, (ctrlH + 18 + Hs * 0.04 * 1.75) / 0.65);
+    const ctrlH = $('#controls') ? $('#controls').offsetHeight : 118;
+    const hp = Math.max(Hs * 0.34, (ctrlH + 62 + Hs * 0.1 * 2.6) / 0.829);
     const ay = H - hp;
-    const f = 900 / (900 + hp * 0.7071);
-    const proj = hp * 0.7071 * f - Hs * 0.04 * 1.75;
+    const f = 1000 / (1000 + hp * 0.5592);
+    const proj = hp * 0.829 * f - Hs * 0.1 * 2.6;
     const cs0 = $('#carspr');
-    cs0.style.setProperty('--cb', Math.max(proj - 4, ctrlH + 4) + 'px');
-    cs0.style.setProperty('--cw', clamp(k * f * P.wid * 1.55, 58, 98) + 'px');
+    cs0.style.setProperty('--cb', Math.max(proj - 4, ctrlH + 46) + 'px');
+    cs0.style.setProperty('--cw', clamp(k * f * P.wid * 1.6, 56, 94) + 'px');
     ctx.setTransform(dpr * c, dpr * s, -dpr * s, dpr * c, dpr * (ax - (c * cam.x - s * cam.y)), dpr * (ay - (s * cam.x + c * cam.y)));
     const cs = $('#carspr');
     cs.classList.toggle('L', !!(P.sig === 'L'));
@@ -644,10 +655,10 @@ function rSign(pa, s, d, k, v, p) {
 function rLights(L, p) {
   const RS = sim.RS;
   const heads = [
-    [RS.path, L.s - 52, RS.edgeR + 12, lightMain(L)],
-    [RS.path, L.s + 52, -(RS.edgeL + 12), lightMain(L)],
-    [L.cross, 848, 30 + 12, lightCross(L)],
-    [L.cross, 952, -(30 + 12), lightCross(L)]
+    [RS.path, L.s - 34, RS.edgeR + 12, lightMain(L)],
+    [RS.path, L.s + 34, -(RS.edgeL + 12), lightMain(L)],
+    [L.cross, 862, 30 + 12, lightCross(L)],
+    [L.cross, 938, -(30 + 12), lightCross(L)]
   ];
   for (const [pa, s, d, st] of heads) {
     const [x, y] = pPos(pa, s, d);
@@ -732,6 +743,93 @@ function rRoadDraw(pa, sp, s0, s1, p, opt) {
   }
 }
 
+function drawTireSpray(v) {
+  if (sim.weather !== 'rain' || v.v < 6) return;
+  const spd = Math.min(1, v.v / 55);
+  const len = 10 + spd * 24;
+  ctx.save();
+  ctx.translate(v.x, v.y);
+  ctx.rotate(v.hr);
+  for (const sy of [-1, 1]) {
+    const g = ctx.createLinearGradient(-v.len / 2, sy * (v.wid / 2 - 2), -v.len / 2 - len, sy * (v.wid / 2 + 2));
+    g.addColorStop(0, `rgba(215, 228, 240, ${(0.28 * spd).toFixed(2)})`);
+    g.addColorStop(1, 'rgba(215, 228, 240, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-v.len / 2, sy * (v.wid / 2 - 3));
+    ctx.lineTo(-v.len / 2 - len, sy * (v.wid / 2 + 3.5));
+    ctx.lineTo(-v.len / 2 - len, sy * (v.wid / 2 - 4));
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawWeather(W, H, dpr) {
+  if (sim.weather === 'clear') return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (sim.weather === 'dusk') {
+    ctx.fillStyle = 'rgba(20, 28, 48, 0.24)';
+    ctx.fillRect(0, 0, W, H);
+  } else if (sim.weather === 'rain') {
+    const mist = ctx.createLinearGradient(0, 0, 0, H);
+    mist.addColorStop(0, 'rgba(46, 64, 82, 0.24)');
+    mist.addColorStop(0.5, 'rgba(72, 92, 112, 0.14)');
+    mist.addColorStop(1, 'rgba(34, 48, 62, 0.20)');
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, 0, W, H);
+
+    const hash = (n) => {
+      const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    };
+
+    const layers = [
+      { count: 95, speed: 540, lenMin: 10, lenMax: 18, width: 0.9, alpha: 0.15, slant: -0.14 },
+      { count: 75, speed: 820, lenMin: 20, lenMax: 32, width: 1.2, alpha: 0.28, slant: -0.16 },
+      { count: 35, speed: 1150, lenMin: 30, lenMax: 46, width: 1.5, alpha: 0.44, slant: -0.18 }
+    ];
+
+    for (let li = 0; li < layers.length; li++) {
+      const L = layers[li];
+      ctx.strokeStyle = `rgba(218, 236, 252, ${L.alpha})`;
+      ctx.lineWidth = L.width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < L.count; i++) {
+        const seed = li * 1000 + i;
+        const h1 = hash(seed + 1);
+        const h2 = hash(seed + 2);
+        const h3 = hash(seed + 3);
+        const len = L.lenMin + h3 * (L.lenMax - L.lenMin);
+        const fall = sim.T * L.speed * (0.88 + h3 * 0.28);
+        const rx = ((h1 * (W + 80) + fall * L.slant) % (W + 80) + (W + 80)) % (W + 80) - 40;
+        const ry = ((h2 * (H + 80) + fall) % (H + 80)) - 40;
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx + len * L.slant, ry + len);
+      }
+      ctx.stroke();
+    }
+
+    // Raindrop splash ripples on wet pavement
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 18; i++) {
+      const period = 0.55 + hash(i + 50) * 0.35;
+      const phase = ((sim.T + hash(i + 90) * 2) % period) / period;
+      const cyc = Math.floor((sim.T + hash(i + 90) * 2) / period);
+      const sx = hash(i * 19 + cyc * 7) * W;
+      const sy = H * (0.38 + hash(i * 31 + cyc * 13) * 0.54);
+      const r = 2 + phase * 10;
+      ctx.strokeStyle = `rgba(225, 240, 255, ${(0.34 * (1 - phase)).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, r, r * 0.42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 export function rDraw() {
   if (!ensureCtx()) return false;
   const dpr = Math.min(sim.PB ? 1.5 : 2, devicePixelRatio || 1);
@@ -742,7 +840,7 @@ export function rDraw() {
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
   }
-  const p = isDark() ? PD : PL;
+  const p = getPalette();
   const RS = sim.RS;
   const c = RS.c;
   const ch = $('#controls').offsetHeight;
@@ -754,10 +852,10 @@ export function rDraw() {
 
   const ms = sim.P.path === RS.path ? sim.P.s : RS.turnL.s;
   const s0 = ms - 800;
-  const s1 = ms + (sim.PB ? 2000 : 1100);
+  const s1 = ms + (sim.PB ? 2800 : 1100);
   const js = RS.lights.map((L) => L.s);
   for (const L of RS.lights) {
-    if (Math.abs(L.s - ms) < (sim.PB ? 2000 : 1300)) {
+    if (Math.abs(L.s - ms) < (sim.PB ? 2800 : 1300)) {
       rRoadDraw(L.cross, { nS: 1, nO: 1, W: 30, M: 0, sh: 0, walk: 22 }, 0, 1800, p, { junctions: [900], center: [[0, 'dashed']] });
     }
   }
@@ -768,7 +866,7 @@ export function rDraw() {
   });
 
   for (const L of RS.lights) {
-    if (Math.abs(L.s - ms) < 1300) {
+    if (Math.abs(L.s - ms) < (sim.PB ? 2800 : 1300)) {
       rStrip(RS.path, L.s - 30, L.s + 30, -RS.edgeL, RS.edgeR, p.road);
       rLine(RS.path, L.s - 45, L.s - 45 + 0.01, 0, p.line, 0);
       const q1 = pPos(RS.path, L.s - 45, RS.sp.M);
@@ -855,6 +953,24 @@ export function rDraw() {
     const bs = c.busStop.s;
     rStrip(RS.path, bs - 110, bs + 110, RS.edgeR - 1, (s) => RS.edgeR + 24 - (Math.max(0, Math.abs(s - bs) - 70) / 40) * 24, p.road);
   }
+  if (c.parkBay) {
+    const bay = c.parkBay;
+    rStrip(RS.path, bay.s0 - 80, bay.s1 + 80, RS.edgeR - 1, RS.edgeR + 24, p.road);
+    const [bx, by, bh] = pPos(RS.path, (bay.s0 + bay.s1) / 2, bay.d);
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(bh);
+    ctx.strokeStyle = p.line;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(-(bay.s1 - bay.s0) / 2, -11, bay.s1 - bay.s0, 22);
+    ctx.setLineDash([]);
+    ctx.fillStyle = p.line;
+    ctx.font = '800 14px Fredoka,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('P', 0, 5);
+    ctx.restore();
+  }
   if (c.busLane) {
     const b = c.busLane;
     rLine(RS.path, Math.max(s0, b.s0), Math.min(s1, b.s1), RS.sp.M + RS.sp.W, p.line, 4);
@@ -930,7 +1046,10 @@ export function rDraw() {
     else personAt(x, y, q, p);
   }
   const blink = Math.floor(sim.T * 2.6) % 2 === 0;
-  for (const v of sim.cars) vehicle(v, p, blink);
+  for (const v of sim.cars) {
+    drawTireSpray(v);
+    vehicle(v, p, blink);
+  }
   for (const side of ['L', 'R']) {
     if (sim.T - sim.P.look[side] < 0.9) {
       ctx.save();
@@ -955,7 +1074,11 @@ export function rDraw() {
       }
     }
   }
-  if (!sim.PB) vehicle(sim.P, p, blink);
+  if (!sim.PB) {
+    drawTireSpray(sim.P);
+    vehicle(sim.P, p, blink);
+  }
+  drawWeather(W, H, dpr);
   return blink;
 }
 
@@ -970,7 +1093,7 @@ export function draw() {
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
   }
-  const p = isDark() ? PD : PL;
+  const p = getPalette();
   const ch = $('#controls').offsetHeight;
   const sc = (Math.min(W, (H - ch) * 1.05) / 400) * 1.02;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1025,7 +1148,10 @@ export function draw() {
   }
   for (const q of sim.peds) person(q, p);
   const blink = Math.floor(sim.T * 2.6) % 2 === 0;
-  for (const v of sim.cars) vehicle(v, p, blink);
+  for (const v of sim.cars) {
+    drawTireSpray(v);
+    vehicle(v, p, blink);
+  }
   for (const side of ['L', 'R']) {
     if (sim.T - sim.P.look[side] < 0.9) {
       ctx.save();
@@ -1050,6 +1176,10 @@ export function draw() {
       }
     }
   }
-  if (!sim.PB) vehicle(sim.P, p, blink);
+  if (!sim.PB) {
+    drawTireSpray(sim.P);
+    vehicle(sim.P, p, blink);
+  }
+  drawWeather(W, H, dpr);
   return blink;
 }

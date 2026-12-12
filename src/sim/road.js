@@ -1,6 +1,6 @@
 import { $, clamp, rnd, K, kmh, D2R, angDiff } from '../core/utils.js';
 import { getLang, tr } from '../core/store.js';
-import { audio } from '../core/audio.js';
+import { audio, speak } from '../core/audio.js';
 import { toast } from '../core/fx.js';
 import { F } from '../data/faults.js';
 import { SPEC, RCFG } from '../data/levels.js';
@@ -74,6 +74,7 @@ export const laneD = (L, s) => {
   const c = sim.RS.sp;
   if (L >= 100) return -(c.M + c.W * (L - 100 + 0.5));
   if (L === -1) {
+    if (sim.RS.c.parkBay) return sim.RS.c.parkBay.d;
     const base = c.M + c.W * (c.nS + 0.5);
     const r = sim.RS.c.ramp;
     const e = sim.RS.c.exit;
@@ -114,7 +115,7 @@ export function lightMain(L) {
 
 export function lightCross(L) {
   const t = lightPhase(L);
-  return t >= 14.5 && t < 21.5 ? 'G' : t >= 21.5 && t < 24.5 ? 'Y' : 'R';
+  return t >= 13.8 && t < 21.2 ? 'G' : t >= 21.2 && t < 24.2 ? 'Y' : 'R';
 }
 
 export function rBuild() {
@@ -469,10 +470,11 @@ export function busStep(v) {
       v.sig = null;
     }
   } else v.vT = 40 * K;
-  if (v.s > 1820) v.dead = 1;
+  if (v.s > 3150) v.dead = 1;
 }
 
 export function aiR(v, dt) {
+  if (v.parked) return;
   if (v.bus) busStep(v);
   let tv = v.vT;
   const ld = lightStop(v);
@@ -534,7 +536,11 @@ export function rStart(isDemo, silent) {
   RS.mooseOn = false;
   RS.lightRew = {};
   RS.busRew = false;
-  for (const L of RS.lights) L.rew = 0;
+  RS.parkedOk = false;
+  for (const L of RS.lights) {
+    L.rew = 0;
+    L.yP = null;
+  }
   sim.P = {
     player: true,
     type: 'car',
@@ -558,6 +564,29 @@ export function rStart(isDemo, silent) {
   sim.P.y = q[1];
   sim.P.h = sim.P.hr = q[2];
   sim.cars = [];
+  if (c.parkBay) {
+    for (const ps of [c.parkBay.s0 - 42, c.parkBay.s1 + 42]) {
+      const pq = pPos(RS.path, ps, c.parkBay.d);
+      sim.cars.push({
+        type: 'car',
+        len: 26,
+        wid: 13,
+        path: RS.path,
+        s: ps,
+        d: c.parkBay.d,
+        dT: c.parkBay.d,
+        lane: -1,
+        dir: 1,
+        v: 0,
+        parked: true,
+        x: pq[0],
+        y: pq[1],
+        h: pq[2],
+        hr: pq[2],
+        color: ps < c.parkBay.s0 ? '#9fb7a0' : '#d98f7f'
+      });
+    }
+  }
   sim.peds = [];
   if (c.tractor) {
     RS.tractor = mkVeh('tractor', RS.path, c.tractor.s, 0, 1, c.tractor.kmh);
@@ -597,7 +626,9 @@ export function rStart(isDemo, silent) {
   closeModal();
   sim.paused = false;
   audio();
-  toast('«' + c.instr + '»');
+  const instrText = tr(c.instr);
+  toast('«' + instrText + '»');
+  if (!sim.demo) speak(instrText);
 }
 
 export function rWorld(dt, warm) {
@@ -662,7 +693,8 @@ export function rPlayer(dt) {
   }
   P.braking = br;
   const acc = P.v < 70 ? 30 : P.v < 110 ? 22 : 15;
-  P.v += gas ? acc * dt : br ? -62 * dt : -1.6 * dt;
+  const brDecel = sim.weather === 'rain' ? -45 : -62;
+  P.v += gas ? acc * dt : br ? brDecel * dt : -1.6 * dt;
   P.v = clamp(P.v, 0, 170);
   P.prevS = P.s;
   P.s += P.v * dt;
@@ -889,6 +921,20 @@ export function rSteer(dir) {
     rLane(-1, 'R');
     return;
   }
+  if (P.lane === 0 && c.parkBay) {
+    if (P.s < c.parkBay.s0 - 65 || P.s > c.parkBay.s1 + 20) {
+      toast(tr(['Wait until you reach the marked bay', 'Vent til du er ved den oppmerkede luken']));
+      return;
+    }
+    if (P.sig !== 'R' || sim.T - P.sigT < 0.8) flag('lane_no_signal');
+    if (sim.T - P.look.R > 3) flag('park_no_check');
+    const oldD = P.d;
+    P.lane = -1;
+    P.dT = c.parkBay.d;
+    P.off = oldD - P.dT;
+    P.lcEnd = sim.T + 0.8;
+    return;
+  }
   toast(tr(['No lane to the right', 'Ingen felt til høyre']));
 }
 
@@ -910,6 +956,7 @@ export function rEval(dt) {
     a.g < 140 ||
     lightStop(P) < 230 ||
     rPedBlock(P) < 230 ||
+    (c.parkBay && P.s > c.parkBay.s0 - 130) ||
     (RS.turnL && onMain && P.s > RS.turnL.s - 330) ||
     (P.lane === -1 && c.ramp && P.s < c.ramp.sEnd) ||
     (RS.bus && (RS.bus.st === 'sig' || RS.bus.st === 'pull')) ||
@@ -928,7 +975,11 @@ export function rEval(dt) {
   while (onMain && RS.msgI < c.msgs.length && P.s >= c.msgs[RS.msgI][0]) {
     const m = c.msgs[RS.msgI];
     RS.title = m[1];
-    if (RS.msgI) toast('«' + m[2] + '»');
+    if (RS.msgI) {
+      const mText = tr(m[2]);
+      toast('«' + mText + '»');
+      if (!sim.demo) speak(mText);
+    }
     RS.msgI++;
   }
 
@@ -1052,6 +1103,21 @@ export function rEval(dt) {
     }
   }
 
+  if (sim.LV.id === 'parking' && c.parkBay) {
+    const bay = c.parkBay;
+    if (P.lane === -1 && P.v < 1 && P.s >= bay.s0 && P.s <= bay.s1) {
+      RS.parkedOk = true;
+      reward('park_ok', 35);
+      sim.hooks.finish();
+      return;
+    }
+    if (P.s >= c.end) {
+      if (!RS.parkedOk) flag('park_line');
+      sim.hooks.finish();
+    }
+    return;
+  }
+
   const fin =
     sim.LV.id === 'landevei'
       ? P.s >= c.end
@@ -1101,8 +1167,26 @@ export function rAuto() {
     tv = Math.min(tv, Math.max(0, (pb - 9) * 1.3));
     cap(tr(['Someone is crossing — slow down and stop.', 'Noen krysser – senk farten og stopp.']));
   }
-  tv = (sim.LV.id === 'landevei' ? autoLand : sim.LV.id === 'motorvei' ? autoMway : autoCity)(tv);
+  tv = (sim.LV.id === 'landevei' ? autoLand : sim.LV.id === 'motorvei' ? autoMway : sim.LV.id === 'parking' ? autoPark : autoCity)(tv);
   sim.A.tv = tv;
+}
+
+function autoPark(tv) {
+  const P = sim.P;
+  const bay = sim.RS.c.parkBay;
+  if (!bay) return tv;
+  if (P.lane === 0) {
+    if (P.s > bay.s0 - 95) {
+      tv = Math.min(tv, 16 * K);
+      cap(tr(['Signal right, check right, then pull into the bay.', 'Blink høyre, sjekk høyre, og sving inn i luken.']));
+      if (P.s >= bay.s0 - 45) autoMove('R', () => rSteer('R'));
+    }
+  } else if (P.lane === -1) {
+    const target = (bay.s0 + bay.s1) / 2;
+    tv = P.s < target - 8 ? Math.min(tv, 10 * K) : 0;
+    cap(tr(['Brake smoothly to a full stop inside the bay.', 'Brems rolig til full stans inne i luken.']));
+  }
+  return tv;
 }
 
 function autoLand(tv) {
@@ -1256,6 +1340,11 @@ export function rHint() {
     if (P.s > e.s0 - 200 && P.s < e.sDiv) return tr(['Signal right, check, ▶ into the exit lane', 'Blink høyre, sjekk, ▶ inn i avkjøringsfeltet']);
     if (P.lane === 1) return tr(['Back to the right lane when clear', 'Tilbake til høyre felt når det er klart']);
   }
+  if (sim.LV.id === 'parking' && c.parkBay) {
+    if (P.lane === -1) return tr(['Brake to a full stop inside the bay', 'Brems helt ned inne i luken']);
+    if (P.s >= c.parkBay.s0 - 65) return tr(['Signal right, check right (D), then ▶ to park', 'Blink høyre, sjekk høyre (D), så ▶ for å parkere']);
+    return tr(['Keep max 30 km/h and watch for pedestrians', 'Hold maks 30 km/t og se etter gående']);
+  }
   if (sim.LV.id === 'by') {
     const L = RS.turnL;
     const b = RS.bus;
@@ -1291,7 +1380,7 @@ export function rMini() {
   RS.mm = { sc, cx, cy };
   const pt = (p) => `${((p.x - cx) * sc).toFixed(1)} ${((p.y - cy) * sc).toFixed(1)}`;
   const line = (pa) => 'M' + pa.pts.filter((p, i) => i % 6 === 0).map(pt).join('L');
-  mini.innerHTML = `<path d="${line(RS.path)}" fill="none" stroke="currentColor" stroke-width="9" opacity=".22" stroke-linecap="round" stroke-linejoin="round"/>${RS.turnPath ? `<path d="${line(RS.turnPath)}" fill="none" stroke="var(--tan)" stroke-width="4" stroke-linecap="round"/>` : ''}${RS.c.exit ? `<circle cx="${((pAt(RS.path, RS.c.exit.sDiv).x - cx) * sc + 6).toFixed(1)}" cy="${((pAt(RS.path, RS.c.exit.sDiv).y - cy) * sc).toFixed(1)}" r="4" fill="var(--tan)"/>` : ''}<circle id="mdot" r="5" fill="var(--blue)" stroke="currentColor" stroke-width="1.2"/>`;
+  mini.innerHTML = `<path d="${line(RS.path)}" fill="none" stroke="currentColor" stroke-width="9" opacity=".22" stroke-linecap="round" stroke-linejoin="round"/>${!sim.navPromptsOnly && RS.turnPath ? `<path d="${line(RS.turnPath)}" fill="none" stroke="var(--tan)" stroke-width="4" stroke-linecap="round"/>` : ''}${!sim.navPromptsOnly && RS.c.exit ? `<circle cx="${((pAt(RS.path, RS.c.exit.sDiv).x - cx) * sc + 6).toFixed(1)}" cy="${((pAt(RS.path, RS.c.exit.sDiv).y - cy) * sc).toFixed(1)}" r="4" fill="var(--tan)"/>` : ''}<circle id="mdot" r="5" fill="var(--blue)" stroke="currentColor" stroke-width="1.2"/>`;
   $('#t-title').textContent = tr(RS.title);
   const base = sim.demo ? 'Demo' : sim.mode === 'test' ? tr(['Test', 'Prøve']) : tr(['Practice', 'Øving']);
   $('#modep').textContent = sim.tour ? `${tr(['Stage', 'Etappe'])} ${sim.tour.idx + 1}/${sim.tour.stages.length} · ${base}` : base;
@@ -1300,11 +1389,15 @@ export function rMini() {
 
 export function rBrief() {
   const LANG = getLang();
+  const instrText = tr(sim.RS.c.instr);
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
   modal(
     () => `<div class="qtop" style="margin:0 0 6px"><span class="chip" style="margin:0">${LANG === 'no' ? sim.LV.no : sim.LV.en}</span>${langToggle()}</div>
-  <h2>${tr(['The examiner says', 'Sensor sier'])}</h2><p style="font-size:17px"><b lang="nb">«${sim.RS.c.instr}»</b></p>
+  <div class="say-head"><h2>${tr(['The examiner says', 'Sensor sier'])}</h2>${canSpeak ? `<button type="button" class="say-btn" data-say="${encodeURIComponent(instrText)}">🔊 ${tr(['Listen', 'Lytt'])}</button>` : ''}</div><p style="font-size:17px"><b>«${instrText}»</b></p>
   <div class="chips" style="grid-template-columns:1fr 1fr"><button class="chipb" data-mode="practice" aria-pressed="${sim.mode === 'practice'}">${tr(['Practice', 'Øving'])}<small>${tr(['Coach stops you at every fail', 'Lærer stopper deg ved hver feil'])}</small></button><button class="chipb" data-mode="test" aria-pressed="${sim.mode === 'test'}">${tr(['Test (oppkjøring)', 'Prøve (oppkjøring)'])}<small>${tr(['Verdict at the end · ×1.5 XP', 'Dom til slutt · ×1,5 XP'])}</small></button></div>
   <div class="chips" style="grid-template-columns:1fr 1fr"><button class="chipb" data-view="pb" aria-pressed="${sim.PB}">${tr(['Picture-book view', 'Bildebok-visning'])}<small>${tr(['Behind the car', 'Bak bilen'])}</small></button><button class="chipb" data-view="map" aria-pressed="${!sim.PB}">${tr(['Map view', 'Kartvisning'])}<small>${tr(['From above', 'Ovenfra'])}</small></button></div>
+  <div class="chips" style="grid-template-columns:1fr 1fr 1fr"><button class="chipb" data-wx="clear" aria-pressed="${sim.weather === 'clear'}">${tr(['Clear', 'Klart'])}</button><button class="chipb" data-wx="rain" aria-pressed="${sim.weather === 'rain'}">${tr(['Rain', 'Regn'])}<small>${tr(['Longer braking', 'Lengre bremsestrekning'])}</small></button><button class="chipb" data-wx="dusk" aria-pressed="${sim.weather === 'dusk'}">${tr(['Dusk', 'Skumring'])}</button></div>
+  <label class="tog"><input type="checkbox" id="navonly" ${sim.navPromptsOnly ? 'checked' : ''}> ${tr(['Examiner prompts only (hide minimap route)', 'Kun sensor-beskjeder (skjul rute på minikart)'])}</label>
   ${sim.mode === 'practice' ? `<label class="tog"><input type="checkbox" id="hints" ${sim.hints ? 'checked' : ''}> ${tr(['Show coach hints while driving', 'Vis tips mens du kjører'])}</label>` : ''}
   <div class="row"><button class="btn primary" data-m="start">${tr(['Start driving', 'Start kjøringen'])}</button><button class="btn tan" data-m="demo">${tr(['Watch the correct way', 'Se riktig måte'])}</button><button class="btn" data-m="menu">${tr(['Menu', 'Meny'])}</button></div>
   <details open style="margin-top:14px"><summary style="font-weight:800;cursor:pointer;min-height:40px">${tr(['How to pass this drive', 'Slik består du denne kjøringen'])}</summary><ul class="tips">${sim.RS.c.tips.map((t) => `<li>${tr(t)}</li>`).join('')}</ul></details>
