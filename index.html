@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Oppkjøring Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/main.css">
+</head>
+<body>
+  <main id="menu" class="screen"></main>
+  <main id="quiz" class="screen band" hidden></main>
+  <main id="fam" class="screen band" hidden></main>
+  <main id="drive" class="screen" hidden>
+    <div id="sky" aria-hidden="true">
+      <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#efe8db"/>
+            <stop offset="1" stop-color="#f4eee3"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="200" fill="url(#skyg)"/>
+        <g class="drift" fill="#fdfaf4" stroke="#cfc3b0" stroke-width="1.4">
+          <path d="M52 52q4-13 17-11 6-9 17-4 11-2 11 9 7 2 5 9H50q-6-2 2-3z"/>
+          <path d="M262 30q4-11 15-9 5-7 15-3 9 0 9 8 7 2 5 8h-47q-5-2 3-4z"/>
+          <path d="M160 70q3-9 12-7 4-6 11-3 7 0 7 6 5 1 4 6h-36q-4-1 2-2z"/>
+        </g>
+        <path d="M0 150q60-50 140-34t130-30 130 26V200H0z" fill="#d6dbbb" stroke="#8d8a6c" stroke-width="1.4"/>
+        <path d="M0 176q90-44 210-20t190-12V200H0z" fill="#c6cea9" stroke="#8d8a6c" stroke-width="1.4"/>
+        <g stroke="#7a6a5b" stroke-width="1.3">
+          <ellipse cx="58" cy="118" rx="13" ry="22" fill="#a9b6a3"/>
+          <path d="M58 158v-38m0 10-6-6m6 0 6-6" fill="none"/>
+          <ellipse cx="84" cy="132" rx="9" ry="15" fill="#bfc2a0"/>
+          <path d="M84 160v-24" fill="none"/>
+          <ellipse cx="318" cy="104" rx="9" ry="16" fill="#bfc6b6"/>
+          <path d="M318 132v-24m0 8 5-5" fill="none"/>
+          <ellipse cx="342" cy="100" rx="8" ry="15" fill="#bfc6b6"/>
+          <path d="M342 128v-22" fill="none"/>
+        </g>
+        <g stroke="#8d8a6c" stroke-width="1.2" fill="none">
+          <path d="M120 170l3-6 3 6M220 182l3-6 3 6M300 176l2-5 3 5"/>
+        </g>
+      </svg>
+    </div>
+    <canvas id="cv"></canvas>
+    <div id="haze"></div>
+    <svg id="carspr" viewBox="0 0 220 176" aria-hidden="true">
+      <ellipse cx="110" cy="164" rx="98" ry="10" fill="#7a6a5b" opacity=".2"/>
+      <g class="body">
+        <rect x="26" y="126" width="34" height="38" rx="10" fill="#4f3e33" stroke="#3a2c22" stroke-width="2.5"/>
+        <rect x="160" y="126" width="34" height="38" rx="10" fill="#4f3e33" stroke="#3a2c22" stroke-width="2.5"/>
+        <path d="M16 124q-2-30 24-36l18-3q8-44 52-46 44 2 52 46l18 3q26 6 24 36v12q0 10-12 10H28q-12 0-12-10z" fill="#7d97b0" stroke="#463629" stroke-width="3"/>
+        <path d="M30 118q80 10 160 0" fill="none" stroke="#5f7c96" stroke-width="2"/>
+        <path d="M64 86q8-34 46-36 38 2 46 36z" fill="#e8eef1" stroke="#463629" stroke-width="2.6"/>
+        <path d="M78 86c0-14 6-24 18-24s17 10 17 24" fill="#6b4a33" stroke="#463629" stroke-width="1.6"/>
+        <path d="M84 70q10-8 24 0" fill="none" stroke="#8a6448" stroke-width="2"/>
+        <path d="M112 86v-6q0-6 6-6h22q6 0 6 6v6" fill="#b88a5e" stroke="#463629" stroke-width="1.5"/>
+        <g>
+          <path d="M166 60q-2-16 12-20 14-3 20 8 4 9-2 16-8 8-20 6-9-1-10-10z" fill="#e3ad62" stroke="#463629" stroke-width="2"/>
+          <path class="ear" d="M196 48q16-10 22 2-8 3-16 9z" fill="#d6984a" stroke="#463629" stroke-width="1.8"/>
+          <path d="M176 52q3-3 6 0M186 50q3-3 6 0" fill="none" stroke="#463629" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="185" cy="58" rx="3.4" ry="2.4" fill="#463629"/>
+          <path d="M182 63q4 11 9 7 2-3-1-8" fill="#e98a95" stroke="#463629" stroke-width="1.2"/>
+          <path d="M162 78q6-8 16-6l2 10z" fill="#e3ad62" stroke="#463629" stroke-width="1.6"/>
+        </g>
+        <circle cx="40" cy="104" r="9" fill="#c4554a" stroke="#463629" stroke-width="2"/>
+        <circle cx="180" cy="104" r="9" fill="#c4554a" stroke="#463629" stroke-width="2"/>
+        <circle class="brk" cx="40" cy="104" r="13" fill="#ff6a55" opacity=".0"/>
+        <circle class="brk" cx="180" cy="104" r="13" fill="#ff6a55"/>
+        <circle class="ind l" cx="36" cy="124" r="6" fill="#ffb12e" stroke="#463629" stroke-width="1.5"/>
+        <circle class="ind r" cx="184" cy="124" r="6" fill="#ffb12e" stroke="#463629" stroke-width="1.5"/>
+        <rect x="84" y="112" width="52" height="16" rx="3" fill="#fbf8f1" stroke="#463629" stroke-width="1.8"/>
+        <text x="110" y="124" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" font-weight="800" fill="#463629">ØVELSESKJØRING</text>
+        <rect x="12" y="132" width="196" height="12" rx="6" fill="#e3e6e8" stroke="#463629" stroke-width="2.4"/>
+      </g>
+    </svg>
+    <div class="hud">
+      <div class="hud-tl">
+        <div class="task-card">
+          <span class="hud-dot" aria-hidden="true"></span>
+          <div class="task-text">
+            <b id="t-title"></b>
+            <span class="pill mode" id="modep"></span>
+          </div>
+        </div>
+      </div>
+      <div class="hud-tr">
+        <div class="score-panel">
+          <div class="score-row">
+            <span class="sp-label">SP</span>
+            <span class="pill" id="score"></span>
+          </div>
+          <div class="limit-row">
+            <span class="limit-lbl">LIMIT</span>
+            <div class="limit" aria-label="50">50</div>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button class="iconb" id="viewb" aria-label="Switch camera view"></button>
+          <button class="iconb" id="sndb" aria-label="Sound"></button>
+          <button class="iconb" id="pauseb" aria-label="Pause">
+            <svg width="18" height="18" viewBox="0 0 20 20">
+              <rect x="4" y="3" width="4" height="14" rx="1.5" fill="currentColor"/>
+              <rect x="12" y="3" width="4" height="14" rx="1.5" fill="currentColor"/>
+            </svg>
+          </button>
+          <button class="iconb stop" id="menub" aria-label="Stop and return to main menu" title="Stop / Main Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="hud-bl">
+        <div class="radar-wrap">
+          <svg class="radar-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+            <path d="M 18 82 A 45 45 0 0 0 65 92" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <svg id="mini" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hud-bc">
+        <div class="hint-bar"><span id="t-hint"></span></div>
+      </div>
+      <div class="hud-br">
+        <div class="gauges">
+          <div class="gauge rpm">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path class="g-bg" d="M 22 78 A 38 38 0 1 1 78 78"/>
+              <path class="g-fill" id="rpm-arc" d="M 22 78 A 38 38 0 1 1 78 78"/>
+            </svg>
+            <div class="g-val"><small>RPM</small></div>
+          </div>
+          <div class="gauge spd">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path class="g-bg" d="M 20 80 A 40 40 0 1 1 80 80"/>
+              <path class="g-fill" id="spd-arc" d="M 20 80 A 40 40 0 1 1 80 80"/>
+            </svg>
+            <div class="g-val"><b id="spd">0</b><small data-t="kmh"></small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap" id="cap" hidden><span id="cap-t"></span><button id="takeover" data-t="takeover"></button></div>
+    <div class="toast" id="toast" style="opacity:0"></div>
+    <div class="controls" id="controls">
+      <div class="crow">
+        <button class="cb" data-act="laneL"><kbd class="kbd">←</kbd><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="lane"></span></button>
+        <button class="cb" data-act="sigL" id="sigL"><kbd class="kbd">Q</kbd><svg viewBox="0 0 24 24"><path d="M3 12 11 5v4h10v6H11v4z" fill="currentColor"/></svg><span data-t="signal"></span></button>
+        <button class="cb" data-act="lookL"><kbd class="kbd">A</kbd><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span data-t="checkL"></span></button>
+        <button class="cb" data-act="lookR"><kbd class="kbd">D</kbd><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span data-t="checkR"></span></button>
+        <button class="cb" data-act="sigR" id="sigR"><kbd class="kbd">E</kbd><svg viewBox="0 0 24 24"><path d="M21 12 13 5v4H3v6h10v4z" fill="currentColor"/></svg><span data-t="signal"></span></button>
+        <button class="cb" data-act="laneR" id="laneR"><kbd class="kbd">→</kbd><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="laneR-t"></span></button>
+      </div>
+      <div class="pedals">
+        <button class="cb pedal brake" data-act="brake"><span data-t="brake"></span><kbd class="kbd">↓ · S · Space</kbd></button>
+        <button class="cb pedal gas" data-act="gas"><span data-t="gas"></span><kbd class="kbd">↑ · W</kbd></button>
+      </div>
+    </div>
+  </main>
+  <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  <div id="pops" aria-live="polite"></div>
+  <div id="fx"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
