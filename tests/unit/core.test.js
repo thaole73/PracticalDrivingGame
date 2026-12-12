@@ -62,6 +62,9 @@ describe('core/store', () => {
     expect(tr(['Lane', 'Felt'])).toBe('Lane');
     setLang('no');
     expect(tr(['Lane', 'Felt'])).toBe('Felt');
+    setLang('vi');
+    expect(tr(['Lane', 'Felt'])).toBe('Làn');
+    expect(tr(['Untranslated string', 'Uoversatt tekst'])).toBe('Untranslated string');
   });
 
   it('computes rank progression and level-ups', () => {

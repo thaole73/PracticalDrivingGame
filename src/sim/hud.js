@@ -1,6 +1,6 @@
 import { $, $$, kmh, D2R } from '../core/utils.js';
 import { getLang, tr, store, PROG, saveProg } from '../core/store.js';
-import { SND, audio, stopSpeech } from '../core/audio.js';
+import { SND, audio, sfx, stopSpeech } from '../core/audio.js';
 import { toast } from '../core/fx.js';
 import { S } from '../data/i18n.js';
 import { STAR } from '../data/icons.js';
@@ -25,7 +25,12 @@ export function miniMap() {
   if (!mini) return;
   mini.innerHTML = `<g stroke="currentColor" stroke-width="13" opacity=".22" stroke-linecap="round">${sim.ARMS.map((a) => `<path d="M${pt(a.t, 24)}L${pt(a.t, 47)}"/>`).join('')}</g><circle r="21" fill="none" stroke="currentColor" stroke-width="13" opacity=".22"/><circle r="11" fill="var(--sage)" stroke="currentColor" stroke-width="1.5"/>${sim.navPromptsOnly ? '' : `<path d="${path}" fill="none" stroke="var(--tan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}<circle cx="${(47 * Math.cos((sim.ARMS[0].t - 9) * D2R)).toFixed(1)}" cy="${(47 * Math.sin((sim.ARMS[0].t - 9) * D2R)).toFixed(1)}" r="5" fill="var(--blue)" stroke="currentColor" stroke-width="1.2"/>`;
   const tTitle = $('#t-title');
-  if (tTitle) tTitle.textContent = `${LANG === 'no' ? tn + '.' : ['', '1st', '2nd', '3rd', '4th'][tn]} ${tr(['exit', 'avkjøring'])} · ${sim.LV.names[ae]}`;
+  if (tTitle) {
+    tTitle.textContent =
+      LANG === 'vi'
+        ? `Lối ra thứ ${tn} · ${sim.LV.names[ae]}`
+        : `${LANG === 'no' ? tn + '.' : ['', '1st', '2nd', '3rd', '4th'][tn]} ${tr(['exit', 'avkjøring'])} · ${sim.LV.names[ae]}`;
+  }
   const modep = $('#modep');
   if (modep) {
     const base = sim.demo ? 'Demo' : sim.mode === 'test' ? tr(['Test', 'Prøve']) : tr(['Practice', 'Øving']);
@@ -122,8 +127,8 @@ function updateWarmup() {
 }
 export function hud() {
   if (!sim.P) return;
-  const vKmh = Math.round(kmh(sim.P.v));
-  $('#spd').textContent = vKmh;
+  const vKmh = Math.round(kmh(Math.abs(sim.P.v)));
+  $('#spd').textContent = sim.P.v < -0.5 ? `R ${vKmh}` : vKmh;
   const spdArc = $('#spd-arc');
   if (spdArc) {
     const pct = Math.min(1, Math.max(0, vKmh / 120));
@@ -131,7 +136,7 @@ export function hud() {
   }
   const rpmArc = $('#rpm-arc');
   if (rpmArc) {
-    const rpmPct = sim.P.v < 0.2 ? 0.14 : Math.min(1, 0.2 + ((vKmh % 32) / 32) * 0.72);
+    const rpmPct = Math.abs(sim.P.v) < 0.2 ? 0.14 : Math.min(1, 0.2 + ((vKmh % 32) / 32) * 0.72);
     rpmArc.style.strokeDashoffset = (RPM_LEN * (1 - rpmPct)).toFixed(1);
   }
   if (sim.LV.kind === 'road') {
@@ -160,6 +165,22 @@ export function hud() {
   const lookRB = $('[data-act="lookR"]');
   if (lookLB) lookLB.classList.toggle('checked', chkL);
   if (lookRB) lookRB.classList.toggle('checked', chkR);
+  const mp = $('#mirror-peek');
+  if (mp) {
+    const tL = sim.T - (sim.P.look?.L ?? -99);
+    const tR = sim.T - (sim.P.look?.R ?? -99);
+    const showL = tL >= 0 && tL < 1.8;
+    const showR = tR >= 0 && tR < 1.8;
+    if (sim.PB && !sim.demo && (showL || showR)) {
+      const side = showL && (!showR || tL < tR) ? 'L' : 'R';
+      const hit = !!sim.P.lookHit;
+      mp.hidden = false;
+      mp.className = `mirror-peek ${side === 'L' ? 'left' : 'right'} ${hit ? 'busy' : 'clear'}`;
+      mp.innerHTML = `<span class="mp-dir">${side === 'L' ? '◀ ' + tr(['Left mirror', 'Venstre speil']) : tr(['Right mirror', 'Høyre speil']) + ' ▶'}</span><b>${hit ? tr(['Vehicle in blind spot!', 'Kjøretøy i blindsonen!']) : tr(['Blind spot clear ✓', 'Blindsone klar ✓'])}</b>`;
+    } else {
+      mp.hidden = true;
+    }
+  }
   const drv = $('#drive');
   if (drv) {
     drv.classList.toggle('wx-rain', sim.weather === 'rain');
@@ -200,6 +221,9 @@ const viewIcon = () =>
 
 function act(a) {
   if (sim.paused || sim.demo) return;
+  if (typeof navigator !== 'undefined' && navigator.vibrate) {
+    try { navigator.vibrate(10); } catch {}
+  }
   if (a === 'laneL') steer('L');
   else if (a === 'laneR') steer('R');
   else if (a === 'sigL') setSig(sim.P.sig === 'L' ? null : 'L');
@@ -223,6 +247,14 @@ export function bindDriveControls() {
       store.set('pb', sim.PB);
       syncViewBtn();
       toast(tr(sim.PB ? ['Picture-book view', 'Bildebok-visning'] : ['Map view', 'Kartvisning']));
+    });
+  }
+
+  const hornb = $('#hornb');
+  if (hornb) {
+    hornb.addEventListener('click', () => {
+      audio();
+      sfx('horn');
     });
   }
 
@@ -265,7 +297,7 @@ export function bindDriveControls() {
 
   $$('[data-act]').forEach((b) => {
     const a = b.dataset.act;
-    if (a === 'gas' || a === 'brake') {
+    if (a === 'gas' || a === 'brake' || a === 'rev') {
       const on = (e) => {
         e.preventDefault();
         audio();
@@ -303,24 +335,30 @@ export function bindDriveControls() {
   const KEYS = { ArrowLeft: 'laneL', ArrowRight: 'laneR', q: 'sigL', e: 'sigR', a: 'lookL', d: 'lookR' };
   const GAS_KEYS = new Set(['ArrowUp', 'w']);
   const BRAKE_KEYS = new Set(['ArrowDown', 's', ' ']);
+  const REV_KEYS = new Set(['r']);
   const held = new Set();
 
   const syncPedals = () => {
     const gas = [...held].some((k) => GAS_KEYS.has(k));
     const brake = [...held].some((k) => BRAKE_KEYS.has(k));
+    const rev = [...held].some((k) => REV_KEYS.has(k));
     sim.inp.gas = gas;
     sim.inp.brake = brake;
+    sim.inp.rev = rev;
     const gBtn = $('[data-act="gas"]');
     const bBtn = $('[data-act="brake"]');
+    const rBtn = $('[data-act="rev"]');
     if (gBtn) gBtn.classList.toggle('down', gas);
     if (bBtn) bBtn.classList.toggle('down', brake);
+    if (rBtn) rBtn.classList.toggle('down', rev);
   };
 
   const clearHeld = () => {
-    if (!held.size && !sim.inp.gas && !sim.inp.brake) return;
+    if (!held.size && !sim.inp.gas && !sim.inp.brake && !sim.inp.rev) return;
     held.clear();
     sim.inp.gas = false;
     sim.inp.brake = false;
+    sim.inp.rev = false;
     $$('.cb.down').forEach((b) => b.classList.remove('down'));
   };
 
@@ -358,6 +396,13 @@ export function bindDriveControls() {
       return;
     }
 
+    if (k === 'h' && !e.repeat) {
+      e.preventDefault();
+      audio();
+      sfx('horn');
+      return;
+    }
+
     if (k === 'm' && !e.repeat && sndb) {
       e.preventDefault();
       sndb.click();
@@ -375,7 +420,7 @@ export function bindDriveControls() {
       return;
     }
 
-    if (GAS_KEYS.has(k) || BRAKE_KEYS.has(k)) {
+    if (GAS_KEYS.has(k) || BRAKE_KEYS.has(k) || REV_KEYS.has(k)) {
       e.preventDefault();
       audio();
       held.add(k);

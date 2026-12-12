@@ -46,7 +46,7 @@ export function flag(id, ctx) {
     return;
   }
   sim.paused = true;
-  sim.inp.gas = sim.inp.brake = false;
+  sim.inp.gas = sim.inp.brake = sim.inp.rev = false;
   const mod = $('#modal');
   if (!mod || !mod.hidden) return;
   modal(

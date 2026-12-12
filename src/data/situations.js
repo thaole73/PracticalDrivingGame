@@ -138,5 +138,19 @@ export const SITUATIONS = [
       ['Come to a complete stop clear of intersections and driveways.', 'Stopp helt uten å sperre kryss eller avkjørsler.'],
       ['Wait until it passes, check blind spots, and re-enter safely.', 'Vent til det har passert, sjekk blindsone og kjør rolig ut igjen.']
     ]
+  },
+  {
+    id: 'u_turn',
+    level: 'by',
+    title: ['Executing a safe U-turn (or 3-point turn)', 'Trygg U-sving (eller vending i tre trinn)'],
+    summary: [
+      'Choose a spot with clear visibility in both directions where U-turns are legal (never on motorways, motor vehicle roads, or near blind curves/hilltops). Signal early, check mirrors and both blind spots, yield to all traffic and pedestrians, and complete the turn smoothly without blocking the road.',
+      'Velg et sted med god sikt begge veier der det er lovlig å snu (aldri på motorveg, motortrafikkveg eller i uoversiktlige svinger/bakketopper). Blink tidlig, sjekk speil og begge blindsoner, vik for all trafikk og gående, og snu smidig uten å sperre vegen.'
+    ],
+    steps: [
+      ['Confirm U-turns are legal and you have full sightlines in both directions.', 'Sjekk at det er lovlig å snu og at du har fri sikt begge veier.'],
+      ['Signal, check mirrors and shoulder-check both blind spots before turning.', 'Blink, sjekk speil og ta skulderblikk til begge sider før du svinger.'],
+      ['Yield to all oncoming, following, and crossing road users (use reverse if doing a 3-point turn).', 'Vik for all møtende, bakenforliggende og kryssende trafikk (bruk revers ved vending i tre trinn).']
+    ]
   }
 ];

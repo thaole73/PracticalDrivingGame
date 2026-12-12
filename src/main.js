@@ -17,7 +17,8 @@ import { hideWarmup } from './sim/hud.js';
 
 export function applyStatic() {
   $$('[data-t]').forEach((e) => (e.textContent = tr(S[e.dataset.t])));
-  document.documentElement.lang = getLang() === 'no' ? 'nb' : 'en';
+  const l = getLang();
+  document.documentElement.lang = l === 'no' ? 'nb' : l === 'vi' ? 'vi' : 'en';
 }
 
 export function show(id) {
@@ -136,7 +137,8 @@ document.addEventListener('keydown', (e) => {
   if (mod && !mod.hidden) return;
   const k = e.key.toLowerCase();
   if (k === 'l') {
-    const next = getLang() === 'en' ? 'no' : 'en';
+    const order = ['en', 'no', 'vi'];
+    const next = order[(order.indexOf(getLang()) + 1) % order.length];
     setLang(next);
     applyStatic();
     rerender();
@@ -180,6 +182,10 @@ function frame(ts) {
 requestAnimationFrame(frame);
 applyStatic();
 renderMenu();
+
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
 
 // Simulation inspection & test hook (preserved from original monolith)
 window.__sim = {

@@ -1,0 +1,17 @@
+{
+  "name": "Oppkjøring Trainer",
+  "short_name": "Oppkjøring",
+  "description": "Norwegian Class B driving test trainer — safety check, road rules, and interactive driving simulator.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3ede1",
+  "theme_color": "#6d90ad",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

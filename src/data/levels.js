@@ -110,6 +110,28 @@ export const LEVELS = [
       'Low-speed control: stop at a crossing, signal, check mirrors and park cleanly inside the marked bay.',
       'Lavfartskontroll: stopp for gangfelt, blink, sjekk speil og parker pent i oppmerket luke.'
     ]
+  },
+  {
+    id: 'uturn',
+    kind: 'road',
+    ic: 'round',
+    no: 'Vending i tre trinn',
+    en: '3-Point Turn & U-Turn',
+    d: [
+      'Check mirrors, signal, stop in the turning zone, reverse safely and continue.',
+      'Sjekk speil, blink, stopp i snusonene, rygg trygt og kjør videre.'
+    ]
+  },
+  {
+    id: 'emergency',
+    kind: 'road',
+    ic: 'check',
+    no: 'Nødbrems',
+    en: 'Emergency stop',
+    d: [
+      'Accelerate up to 50 km/h and bring the car to a firm, controlled stop when the examiner calls STOP.',
+      'Øk farten til 50 km/t og brems kontrollert til full stans når sensor sier STOPP.'
+    ]
   }
 ];
 
@@ -127,7 +149,9 @@ export const SPEC = {
   landevei: { nS: 1, nO: 1, W: 34, M: 0, sh: 10, walk: 0 },
   motorvei: { nS: 2, nO: 2, W: 32, M: 24, sh: 16, walk: 0 },
   by: { nS: 2, nO: 2, W: 30, M: 4, sh: 0, walk: 22 },
-  parking: { nS: 1, nO: 1, W: 36, M: 0, sh: 26, walk: 16 }
+  parking: { nS: 1, nO: 1, W: 36, M: 0, sh: 26, walk: 16 },
+  uturn: { nS: 1, nO: 1, W: 36, M: 0, sh: 12, walk: 16 },
+  emergency: { nS: 1, nO: 1, W: 36, M: 0, sh: 12, walk: 16 }
 };
 
 export const RCFG = {
@@ -255,6 +279,45 @@ export const RCFG = {
       ['Keep speed at or below 30 km/h and stop for pedestrians at the crossing.', 'Hold maks 30 km/t og stopp for gående ved gangfeltet.'],
       ['Before pulling into the bay: signal right (E), tap shoulder check (D), then tap ▶.', 'Før du svinger inn i luken: blink høyre (E), ta skulderblikk (D), så trykk ▶.'],
       ['Brake to a full stop inside the marked bay between the parked cars.', 'Brems helt ned til full stans inne i den oppmerkede luken.']
+    ]
+  }),
+  uturn: () => ({
+    path: [['S', 1100]],
+    limits: [[0, 30]],
+    uturnZone: { s0: 360, s1: 560 },
+    onc: [5, 8],
+    oncKmh: 28,
+    start: { lane: 0, kmh: 22 },
+    signs: [],
+    end: 780,
+    instr: ['Drive to the turning zone, signal left, check mirrors, reverse briefly (R), then continue.', 'Kjør til snusonene, blink venstre, sjekk speil, rygg kort (R) og kjør videre.'],
+    msgs: [
+      [0, ['30 km/h zone · prepare to turn around', '30-sone · gjør klar for vending'], ['Drive to the turning zone.', 'Kjør frem til snusonene.']],
+      [330, ['Stop, check mirrors (A/D), reverse (R), then drive on', 'Stopp, sjekk speil (A/D), rygg (R), og kjør videre'], ['Complete your 3-point turn here.', 'Gjennomfør vending i tre trinn her.']]
+    ],
+    tips: [
+      ['Signal left and check both mirrors/blind spots before stopping in the turning zone.', 'Blink til venstre og sjekk begge speil/blindsoner før du stopper i snusonene.'],
+      ['Tap Check L (A) or Check R (D), then hold Reverse (R) briefly to practise the 3-point turn.', 'Trykk Sjekk V (A) eller Sjekk H (D), og hold Rygg (R) kort for å øve på vendingen.'],
+      ['Drive forward past the zone once clear.', 'Kjør rolig videre når det er klart.']
+    ]
+  }),
+  emergency: () => ({
+    path: [['S', 1150]],
+    limits: [[0, 50]],
+    emergZone: { s0: 480, s1: 720 },
+    onc: [5, 8],
+    oncKmh: 45,
+    start: { lane: 0, kmh: 35 },
+    signs: [],
+    end: 860,
+    instr: ['Accelerate to 50 km/h and stop promptly when the examiner calls STOP.', 'Øk til 50 km/t og brems til full stans når sensor roper STOPP.'],
+    msgs: [
+      [0, ['Accelerate to 50 km/h', 'Øk farten til 50 km/t'], ['Get up to 50 km/h and stay ready to brake.', 'Kom opp i 50 km/t og vær klar til å bremse.']],
+      [480, ['STOP NOW! Brake firmly!', 'STOPP NÅ! Brems bestemt!'], ['STOP!', 'STOPP!']]
+    ],
+    tips: [
+      ['Maintain steady 45–50 km/h until the command.', 'Hold jevn 45–50 km/t frem til kommandoen.'],
+      ['When STOP appears, brake firmly to a complete standstill before the end of the zone.', 'Når STOPP vises, brems bestemt til full stans før sonen slutter.']
     ]
   })
 };

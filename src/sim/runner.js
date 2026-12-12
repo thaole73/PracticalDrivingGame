@@ -1,4 +1,4 @@
-import { $, rnd, uniq, K, CW } from '../core/utils.js';
+import { $, rnd, uniq, shuffle, K, CW } from '../core/utils.js';
 import { getLang, tr, PROG, saveProg, RANKS, addXP, touchStreak, getDailyDrill, completeDailyDrill } from '../core/store.js';
 import { audio, sfx, speak } from '../core/audio.js';
 import { toast, confetti } from '../core/fx.js';
@@ -63,7 +63,9 @@ export function brief() {
     const instrText =
       LANG === 'no'
         ? `I rundkjøringen skal du ta ${sim.task}. avkjøring mot ${sim.LV.names[armN(sim.task)]}.`
-        : `In the roundabout, take the ${ord(sim.task)} exit towards ${sim.LV.names[armN(sim.task)]}.`;
+        : LANG === 'vi'
+          ? `Trong vòng xuyến, hãy đi lối ra thứ ${sim.task} hướng về ${sim.LV.names[armN(sim.task)]}.`
+          : `In the roundabout, take the ${ord(sim.task)} exit towards ${sim.LV.names[armN(sim.task)]}.`;
     const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
     return `<div class="qtop" style="margin:0 0 6px"><span class="chip" style="margin:0">${LANG === 'no' ? sim.LV.no : sim.LV.en} · ${two ? tr(['two lanes', 'to felt']) : tr(['one lane', 'ett felt'])}</span>${langToggle()}</div>
   <div class="say-head"><h2>${tr(['The examiner says', 'Sensor sier'])}</h2>${canSpeak ? `<button type="button" class="say-btn" data-say="${encodeURIComponent(instrText)}">🔊 ${tr(['Listen', 'Lytt'])}</button>` : ''}</div><p style="font-size:17px"><b>«${instrText}»</b></p>
@@ -134,8 +136,22 @@ export function tourBrief() {
   );
 }
 
-export function startTour() {
-  sim.tour = { stages: TOUR_STAGES, idx: 0, pts: 0, faults: [], log: [] };
+export function startTour(opts = {}) {
+  let stages = opts.stages ? opts.stages.slice() : TOUR_STAGES.map((s) => ({ ...s }));
+  if (sim.exam && !opts.stages) {
+    stages = shuffle(stages).map((s) => {
+      const L = LEVELS.find((l) => l.id === s.levelId);
+      if (L && L.kind !== 'road') {
+        const maxEx = Math.max(1, L.arms.length - 1);
+        const task = 1 + Math.floor(rnd() * maxEx);
+        return { ...s, task, title: [L.en + ' · exit ' + task, L.no + ' · ' + task + '. avkjøring'] };
+      }
+      return s;
+    });
+    const wxs = ['clear', 'clear', 'rain', 'dusk'];
+    sim.weather = wxs[Math.floor(rnd() * wxs.length)];
+  }
+  sim.tour = { stages, idx: 0, pts: 0, faults: [], log: [] };
   loadTourStage(0, true);
 }
 
@@ -221,7 +237,7 @@ export function rewind() {
     sim.RS.parkedOk = snap.RS.parkedOk;
   }
   sim.done = false;
-  sim.inp.gas = sim.inp.brake = false;
+  sim.inp.gas = sim.inp.brake = sim.inp.rev = false;
   closeModal();
   sim.paused = false;
   toast(tr(['Rewound 5s — try again!', 'Spolt tilbake 5s – prøv igjen!']), 'note');
@@ -243,6 +259,7 @@ export function startRun(isDemo, silent) {
   sim.T = 0;
   sim.A = { tv: 0 };
   sim.done = false;
+  sim.inp.gas = sim.inp.brake = sim.inp.rev = false;
   sim.RUN = { pts: 0, log: [] };
   const g = geo(0, true, 'R');
   sim.P = {
@@ -294,7 +311,9 @@ export function startRun(isDemo, silent) {
   const msg =
     LANG === 'no'
       ? `${sim.task}. avkjøring mot ${sim.LV.names[armN(sim.task)]}`
-      : `${ord(sim.task)} exit towards ${sim.LV.names[armN(sim.task)]}`;
+      : LANG === 'vi'
+        ? `Lối ra thứ ${sim.task} hướng về ${sim.LV.names[armN(sim.task)]}`
+        : `${ord(sim.task)} exit towards ${sim.LV.names[armN(sim.task)]}`;
   toast(`«${msg}»`);
   if (!sim.demo) speak(msg);
 }
@@ -378,7 +397,7 @@ export function finish(crash) {
   }
   sim.done = true;
   sim.paused = true;
-  sim.inp.gas = sim.inp.brake = false;
+  sim.inp.gas = sim.inp.brake = sim.inp.rev = false;
   hideWarmup();
   const fails = uniq(sim.faults.filter((f) => F[f].sev === 'fail'));
   const notes = uniq(sim.faults.filter((f) => F[f].sev === 'note'));

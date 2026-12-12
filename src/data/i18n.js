@@ -5,6 +5,7 @@ export const S = {
   checkR: ['Check R', 'Sjekk H'],
   brake: ['Brake', 'Brems'],
   gas: ['Gas', 'Gass'],
+  rev: ['Reverse', 'Rygg'],
   exit: ['Exit', 'Ut'],
   takeover: ['Drive myself', 'Kjør selv'],
   kmh: ['km/h', 'km/t']

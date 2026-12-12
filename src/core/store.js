@@ -1,3 +1,5 @@
+import { VI } from '../data/vi.js';
+
 export const store = {
   get(k, d) {
     try {
@@ -32,7 +34,12 @@ export function setLang(lang) {
   store.set('lang', lang);
 }
 
-export const tr = (x) => (Array.isArray(x) ? x[LANG === 'no' ? 1 : 0] : x == null ? '' : x);
+export const tr = (x) => {
+  if (!Array.isArray(x)) return x == null ? '' : x;
+  if (LANG === 'no') return x[1];
+  if (LANG === 'vi') return x[2] ?? VI[x[0]] ?? x[0];
+  return x[0];
+};
 
 export const PROG = Object.assign(
   {
@@ -63,6 +70,53 @@ export function resetProg() {
   PROG.onboarded = false;
   PROG.reviewedSituations = {};
   saveProg();
+}
+
+export function exportProgJSON() {
+  return JSON.stringify(PROG, null, 2);
+}
+
+export function importProgJSON(jsonStr) {
+  try {
+    const parsed = JSON.parse(jsonStr);
+    if (!parsed || typeof parsed !== 'object') return false;
+    Object.assign(PROG, {
+      xp: Number(parsed.xp) || 0,
+      stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {},
+      best: parsed.best && typeof parsed.best === 'object' ? parsed.best : {},
+      unlockAll: !!parsed.unlockAll,
+      qStats: parsed.qStats && typeof parsed.qStats === 'object' ? parsed.qStats : {},
+      faults: parsed.faults && typeof parsed.faults === 'object' ? parsed.faults : {},
+      streak: parsed.streak && typeof parsed.streak === 'object' ? parsed.streak : { count: 0, lastDay: null },
+      daily: parsed.daily && typeof parsed.daily === 'object' ? parsed.daily : { day: null, done: false },
+      onboarded: !!parsed.onboarded,
+      reviewedSituations: parsed.reviewedSituations && typeof parsed.reviewedSituations === 'object' ? parsed.reviewedSituations : {}
+    });
+    saveProg();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getExamReadiness(levelIds, safetyCount, theoryCount) {
+  const famScore = Math.min(1, (PROG.stars.fam || 0) / 3);
+  const safStats = Object.entries(PROG.qStats || {}).filter(([k]) => k.startsWith('safety:'));
+  const safMastered = safStats.filter(([, s]) => s.ok > s.miss).length;
+  const safScore = Math.max((PROG.stars.safety || 0) / 3, safMastered / Math.max(1, safetyCount));
+  const thStats = Object.entries(PROG.qStats || {}).filter(([k]) => k.startsWith('theory:'));
+  const thMastered = thStats.filter(([, s]) => s.ok > s.miss).length;
+  const thScore = Math.max((PROG.stars.theory || 0) / 3, thMastered / Math.max(1, theoryCount));
+  const drvSum = levelIds.reduce((acc, id) => acc + Math.min(3, PROG.stars[id] || 0), 0);
+  const drvScore = drvSum / Math.max(1, levelIds.length * 3);
+  const overall = Math.round((famScore * 0.15 + safScore * 0.2 + thScore * 0.2 + drvScore * 0.45) * 100);
+  return {
+    overall,
+    car: Math.round(famScore * 100),
+    safety: Math.round(safScore * 100),
+    theory: Math.round(thScore * 100),
+    driving: Math.round(drvScore * 100)
+  };
 }
 
 export function todayKey(date = new Date()) {

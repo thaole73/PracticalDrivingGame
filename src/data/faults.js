@@ -306,6 +306,41 @@ export const F = {
     what: ['You stopped before reaching the parking bay or left the car crooked.', 'Du stoppet før oppmerkingen eller sto skjevt i luken.'],
     why: ['You should align cleanly inside the marked bay.', 'Du bør stå rett og innenfor linjene i oppmerkingen.'],
     fix: ['Pull forward or adjust until the car is centred inside the bay.', 'Kjør rolig frem til bilen står midt i oppmerkingen.']
+  },
+  rev_motorway: {
+    sev: 'fail',
+    t: ['Reversed on a motorway', 'Rygget på motorvei'],
+    what: ['You reversed on the motorway or motorway ramp.', 'Du rygget på motorveien eller på-/avkjøringsrampen.'],
+    why: ['Reversing or turning around on a motorway or motor vehicle road is strictly prohibited and extremely dangerous.', 'Det er strengt forbudt og livsfarlig å rygge eller snu på motorvei og motortrafikkvei.'],
+    fix: ['Never reverse on a motorway — continue to the next exit if you miss yours.', 'Rygg aldri på motorvei – kjør til neste avkjøring hvis du kjører feil.']
+  },
+  rev_roundabout: {
+    sev: 'fail',
+    t: ['Reversed inside a roundabout', 'Rygget inne i rundkjøringen'],
+    what: ['You reversed while circulating in the roundabout.', 'Du rygget inne i selve rundkjøringen.'],
+    why: ['Traffic behind you expects forward movement; reversing in a roundabout creates immediate collision risk.', 'Trafikken bak forventer flyt fremover – rygging i rundkjøringen gir stor fare for kollisjon.'],
+    fix: ['If you miss your exit, stay in the roundabout and take another lap.', 'Bommer du på avkjøringen, kjør en runde til.']
+  },
+  rev_no_check: {
+    sev: 'fail',
+    t: ['Reversed without observation check', 'Rygget uten å sjekke speil/blindsone'],
+    what: ['You reversed without checking your mirrors or blind spots.', 'Du rygget uten å sjekke speil eller blindsone.'],
+    why: ['When reversing you have a strict duty to give way to everyone and ensure clear visibility.', 'Ved rygging har du vikeplikt for alle og må sikre god sikt bakover.'],
+    fix: ['Tap Check L (A) or Check R (D) before and while reversing.', 'Trykk Sjekk V (A) eller Sjekk H (D) før og mens du rygger.']
+  },
+  emerg_slow: {
+    sev: 'fail',
+    t: ['Stopped too late in emergency stop', 'Stoppet for sent ved nødbrems'],
+    what: ['You did not bring the car to a complete stop within the safe zone after the command.', 'Du fikk ikke bilen til full stans innen sikkerhetssonen etter kommandoen.'],
+    why: ['In an emergency stop, delayed reaction or weak braking can cause a severe collision.', 'Ved nødbrems kan sen reaksjon eller svak bremsing føre til alvorlig ulykke.'],
+    fix: ['Brake firmly and smoothly as soon as the examiner calls STOP.', 'Brems bestemt og kontrollert med én gang sensor roper STOPP.']
+  },
+  uturn_no_rev: {
+    sev: 'note',
+    t: ['Completed turn without reversing', 'Fullførte uten å rygge'],
+    what: ['You drove through the turning zone without practising the reverse step.', 'Du kjørte gjennom snusonene uten å øve på ryggetrinnet.'],
+    why: ['On narrow streets, a 3-point turn requires reversing cleanly with mirror checks.', 'I trange gater krever en vending at du rygger kontrollert med speil- og skulderblikk.'],
+    fix: ['Stop in the zone, check mirrors (A/D), reverse briefly (R), then drive on.', 'Stopp i sonen, sjekk speil (A/D), rygg kort (R), og kjør videre.']
   }
 };
 
@@ -322,6 +357,8 @@ export const REW = {
   sig_ok: ['Signalled out in time', 'Blinket ut i tide'],
   ped_ok: ['Gave way to pedestrian', 'Vek for fotgjenger'],
   park_ok: ['Clean bay park', 'Fin parkering i luke'],
+  emerg_ok: ['Clean emergency stop', 'Fin nødbrems'],
+  uturn_ok: ['Safe 3-point turn', 'Trygg vending i tre trinn'],
   finish: ['Scenario complete', 'Fullført']
 };
 

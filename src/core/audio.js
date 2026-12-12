@@ -50,6 +50,55 @@ export function sfx(k) {
     tone(330, 0.36, 'sine', 0.06, 0.18);
   } else if (k === 'click') {
     tone(660, 0.03, 'sine', 0.03);
+  } else if (k === 'horn') {
+    if (!SND.ctx || !SND.on) return;
+    try {
+      const ctx = SND.ctx;
+      const t = ctx.currentTime;
+
+      // Mild waveshaper for metallic horn-diaphragm harmonics
+      const shaper = ctx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const x = (i * 2) / 256 - 1;
+        curve[i] = ((3 + 12) * x * 20 * (Math.PI / 180)) / (Math.PI + 12 * Math.abs(x));
+      }
+      shaper.curve = curve;
+
+      // Horn bell resonance (bandpass + warm lowpass)
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(980, t);
+      bp.Q.setValueAtTime(1.1, t);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2200, t);
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t);
+      master.gain.linearRampToValueAtTime(0.11, t + 0.012);
+      master.gain.setValueAtTime(0.105, t + 0.19);
+      master.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+
+      shaper.connect(bp);
+      bp.connect(lp);
+      lp.connect(master);
+      master.connect(ctx.destination);
+
+      // Standard European dual-tone car horn (~405 Hz & ~505 Hz)
+      for (const [fq, type] of [[405, 'sawtooth'], [505, 'square'], [810, 'triangle']]) {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(fq * 1.015, t);
+        osc.frequency.exponentialRampToValueAtTime(fq, t + 0.035);
+        osc.connect(shaper);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      }
+    } catch {
+      // Ignore audio scheduling errors
+    }
   }
 }
 
@@ -69,10 +118,11 @@ export function speak(text, lang) {
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const l = lang || getLang();
-    u.lang = l === 'no' ? 'nb-NO' : 'en-US';
+    u.lang = l === 'no' ? 'nb-NO' : l === 'vi' ? 'vi-VN' : 'en-US';
     u.rate = 0.96;
     const voices = synth.getVoices ? synth.getVoices() : [];
-    const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(l === 'no' ? 'nb' : 'en'));
+    const prefix = l === 'no' ? 'nb' : l === 'vi' ? 'vi' : 'en';
+    const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
     if (match) u.voice = match;
     synth.speak(u);
   } catch {

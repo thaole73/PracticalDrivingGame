@@ -254,7 +254,7 @@ export function move(v, dt) {
     const lk = Math.max(40, v.v * 1.2);
     const tx = g.ox + g.dx * (s + lk);
     const ty = g.oy + g.dy * (s + lk);
-    const mt = 3.4 * dt * Math.min(1, v.v / 20 + 0.15);
+    const mt = 3.4 * dt * Math.min(1, Math.abs(v.v) / 20 + 0.15);
     v.h += clamp(angDiff(Math.atan2(ty - v.y, tx - v.x), v.h), -mt, mt);
     v.x += Math.cos(v.h) * v.v * dt;
     v.y += Math.sin(v.h) * v.v * dt;
@@ -693,6 +693,7 @@ export function playerStep(dt) {
   const P = sim.P;
   let gas = sim.inp.gas;
   let br = sim.inp.brake;
+  let rev = !sim.demo && sim.inp.rev;
   if (sim.demo) {
     autopilot();
     gas = P.v < sim.A.tv - 1;
@@ -700,8 +701,14 @@ export function playerStep(dt) {
   }
   P.braking = br;
   const brDecel = sim.weather === 'rain' ? -45 : -62;
-  P.v += gas ? 32 * dt : br ? brDecel * dt : -1.6 * dt;
-  P.v = clamp(P.v, 0, 95);
+  if (gas) P.v += 32 * dt;
+  else if (br) {
+    if (P.v > 0) P.v = Math.max(0, P.v + brDecel * dt);
+    else if (P.v < 0) P.v = Math.min(0, P.v - brDecel * dt);
+  } else if (rev) P.v += (P.v > 0 ? brDecel : -36) * dt;
+  else if (P.v > 0) P.v = Math.max(0, P.v - 1.6 * dt);
+  else if (P.v < 0) P.v = Math.min(0, P.v + 6 * dt);
+  P.v = clamp(P.v, -18 * K, 95);
   move(P, dt);
 }
 
@@ -713,6 +720,13 @@ export function evalTick(dt) {
   const pb = pedBlock(P);
 
   if (sp > 56) flag('speeding');
+  if (P.v < -2) {
+    if (P.mode === 'ring') flag('rev_roundabout');
+    else if (sim.T - P.look.L > 4 && sim.T - P.look.R > 4) {
+      sim.revT = (sim.revT || 0) + dt;
+      if (sim.revT > 0.8) flag('rev_no_check');
+    } else sim.revT = 0;
+  } else sim.revT = 0;
   const zone = P.mode === 'line' && ((P.inb && d > 330) || (!P.inb && P.s > CZ1 + 40)) && pb > 150;
   if (zone && sp < 20 && gap > 90) {
     sim.slowT += dt;

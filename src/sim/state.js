@@ -29,7 +29,7 @@ export const sim = {
   snapshots: [],
   tour: null,
   RUN: { pts: 0, log: [] },
-  inp: { gas: false, brake: false },
+  inp: { gas: false, brake: false, rev: false },
   PB: store.get('pb', true),
 
   // Roundabout geometry

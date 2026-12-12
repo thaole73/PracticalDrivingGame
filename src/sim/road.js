@@ -249,7 +249,9 @@ export function place(v, dt) {
   const q = pPos(v.path, v.s, v.d);
   const dx = q[0] - v.x;
   const dy = q[1] - v.y;
-  if (dx * dx + dy * dy > 0.0004) v.h = Math.atan2(dy, dx);
+  if (dx * dx + dy * dy > 0.0004) {
+    v.h = v.v < 0 ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx);
+  }
   v.x = q[0];
   v.y = q[1];
   v.hr += angDiff(v.h, v.hr) * Math.min(1, dt * 10);
@@ -528,6 +530,7 @@ export function rStart(isDemo, silent) {
   sim.T = 0;
   sim.A = { tv: 0 };
   sim.done = false;
+  sim.inp.gas = sim.inp.brake = sim.inp.rev = false;
   sim.RUN = { pts: 0, log: [] };
   RS.msgI = 0;
   RS.wrong = null;
@@ -537,6 +540,8 @@ export function rStart(isDemo, silent) {
   RS.lightRew = {};
   RS.busRew = false;
   RS.parkedOk = false;
+  RS.emergDone = false;
+  RS.uturnRev = false;
   for (const L of RS.lights) {
     L.rew = 0;
     L.yP = null;
@@ -686,6 +691,7 @@ export function rPlayer(dt) {
   const P = sim.P;
   let gas = sim.inp.gas;
   let br = sim.inp.brake;
+  let rev = !sim.demo && sim.inp.rev;
   if (sim.demo) {
     rAuto();
     gas = P.v < sim.A.tv - 1;
@@ -694,12 +700,19 @@ export function rPlayer(dt) {
   P.braking = br;
   const acc = P.v < 70 ? 30 : P.v < 110 ? 22 : 15;
   const brDecel = sim.weather === 'rain' ? -45 : -62;
-  P.v += gas ? acc * dt : br ? brDecel * dt : -1.6 * dt;
-  P.v = clamp(P.v, 0, 170);
+  if (gas) P.v += acc * dt;
+  else if (br) {
+    if (P.v > 0) P.v = Math.max(0, P.v + brDecel * dt);
+    else if (P.v < 0) P.v = Math.min(0, P.v - brDecel * dt);
+  } else if (rev) P.v += (P.v > 0 ? brDecel : -36) * dt;
+  else if (P.v > 0) P.v = Math.max(0, P.v - 1.6 * dt);
+  else if (P.v < 0) P.v = Math.min(0, P.v + 6 * dt);
+  P.v = clamp(P.v, -18 * K, 170);
   P.prevS = P.s;
-  P.s += P.v * dt;
+  P.s = Math.max(-120, P.s + P.v * dt);
+  if (P.s === -120 && P.v < 0) P.v = 0;
   if (P.path === sim.RS.path) P.dT = laneD(P.lane, P.s);
-  const lr = Math.min(20, 6 + P.v * 0.12);
+  const lr = Math.min(20, 6 + Math.abs(P.v) * 0.12);
   P.off -= clamp(P.off, -lr * dt, lr * dt);
   P.d = P.dT + P.off;
   P.changing = Math.abs(P.off) > 2;
@@ -921,6 +934,12 @@ export function rSteer(dir) {
     rLane(-1, 'R');
     return;
   }
+  if (sim.LV.id === 'parking' && c.parkBay) {
+    if (P.lane === -1 && (dir === 'L' || dir === 'R')) {
+      P.off = clamp(P.off + (dir === 'L' ? -5 : 5), -10, 10);
+      return;
+    }
+  }
   if (P.lane === 0 && c.parkBay) {
     if (P.s < c.parkBay.s0 - 65 || P.s > c.parkBay.s1 + 20) {
       toast(tr(['Wait until you reach the marked bay', 'Vent til du er ved den oppmerkede luken']));
@@ -952,11 +971,20 @@ export function rEval(dt) {
     if (RS.spT > 0.8) flag('speeding');
   } else RS.spT = 0;
 
+  if (P.v < -2) {
+    if (sim.LV.id === 'motorvei') flag('rev_motorway');
+    else if (sim.T - P.look.L > 4 && sim.T - P.look.R > 4) {
+      RS.revT = (RS.revT || 0) + dt;
+      if (RS.revT > 0.8) flag('rev_no_check');
+    } else RS.revT = 0;
+  } else RS.revT = 0;
+
   const wait =
     a.g < 140 ||
     lightStop(P) < 230 ||
     rPedBlock(P) < 230 ||
     (c.parkBay && P.s > c.parkBay.s0 - 130) ||
+    P.v < 0 ||
     (RS.turnL && onMain && P.s > RS.turnL.s - 330) ||
     (P.lane === -1 && c.ramp && P.s < c.ramp.sEnd) ||
     (RS.bus && (RS.bus.st === 'sig' || RS.bus.st === 'pull')) ||
@@ -1118,6 +1146,32 @@ export function rEval(dt) {
     return;
   }
 
+  if (sim.LV.id === 'uturn' && c.uturnZone) {
+    const uz = c.uturnZone;
+    if (P.s >= uz.s0 && P.s <= uz.s1 && P.v < -0.8) RS.uturnRev = true;
+    if (P.s >= c.end) {
+      if (RS.uturnRev) reward('uturn_ok', 30);
+      else flag('uturn_no_rev');
+      sim.hooks.finish();
+    }
+    return;
+  }
+
+  if (sim.LV.id === 'emergency' && c.emergZone) {
+    const ez = c.emergZone;
+    if (!RS.emergDone && P.s >= ez.s0 && P.s <= ez.s1 && P.v < 0.8) {
+      RS.emergDone = true;
+      reward('emerg_ok', 35);
+      sim.hooks.finish();
+      return;
+    }
+    if (P.s > ez.s1) {
+      if (!RS.emergDone) flag('emerg_slow');
+      sim.hooks.finish();
+    }
+    return;
+  }
+
   const fin =
     sim.LV.id === 'landevei'
       ? P.s >= c.end
@@ -1167,8 +1221,34 @@ export function rAuto() {
     tv = Math.min(tv, Math.max(0, (pb - 9) * 1.3));
     cap(tr(['Someone is crossing — slow down and stop.', 'Noen krysser – senk farten og stopp.']));
   }
-  tv = (sim.LV.id === 'landevei' ? autoLand : sim.LV.id === 'motorvei' ? autoMway : sim.LV.id === 'parking' ? autoPark : autoCity)(tv);
+  tv = (sim.LV.id === 'landevei' ? autoLand : sim.LV.id === 'motorvei' ? autoMway : sim.LV.id === 'parking' ? autoPark : sim.LV.id === 'uturn' ? autoUturn : sim.LV.id === 'emergency' ? autoEmerg : autoCity)(tv);
   sim.A.tv = tv;
+}
+
+function autoUturn(tv) {
+  const P = sim.P;
+  const uz = sim.RS.c.uturnZone;
+  if (!uz) return tv;
+  if (!sim.RS.uturnRev && P.s >= uz.s0 + 30) {
+    look('L');
+    look('R');
+    if (P.sig !== 'L') setSig('L');
+    sim.RS.uturnRev = true;
+    tv = 0;
+    cap(tr(['Stop, check mirrors, reverse briefly, then drive on.', 'Stopp, sjekk speil, rygg kort og kjør videre.']));
+  }
+  return tv;
+}
+
+function autoEmerg(tv) {
+  const P = sim.P;
+  const ez = sim.RS.c.emergZone;
+  if (!ez) return tv;
+  if (P.s >= ez.s0) {
+    cap(tr(['STOP! Brake firmly to a standstill.', 'STOPP! Brems bestemt til full stans.']));
+    return 0;
+  }
+  return Math.min(tv, 48 * K);
 }
 
 function autoPark(tv) {
@@ -1344,6 +1424,17 @@ export function rHint() {
     if (P.lane === -1) return tr(['Brake to a full stop inside the bay', 'Brems helt ned inne i luken']);
     if (P.s >= c.parkBay.s0 - 65) return tr(['Signal right, check right (D), then ▶ to park', 'Blink høyre, sjekk høyre (D), så ▶ for å parkere']);
     return tr(['Keep max 30 km/h and watch for pedestrians', 'Hold maks 30 km/t og se etter gående']);
+  }
+  if (sim.LV.id === 'uturn' && c.uturnZone) {
+    if (P.s >= c.uturnZone.s0 && P.s <= c.uturnZone.s1 && !RS.uturnRev) {
+      return tr(['Stop, check mirrors (A/D), reverse (R), then drive on', 'Stopp, sjekk speil (A/D), rygg (R), og kjør videre']);
+    }
+    return RS.uturnRev ? tr(['Now drive forward past the zone', 'Kjør nå fremover forbi sonen']) : tr(['Drive to the turning zone', 'Kjør frem til snusonene']);
+  }
+  if (sim.LV.id === 'emergency' && c.emergZone) {
+    return P.s >= c.emergZone.s0
+      ? tr(['STOP NOW! Brake firmly!', 'STOPP NÅ! Brems bestemt!'])
+      : tr(['Accelerate to 50 km/h and stay ready', 'Øk til 50 km/t og vær klar til å bremse']);
   }
   if (sim.LV.id === 'by') {
     const L = RS.turnL;

@@ -65,7 +65,7 @@ describe('data integrity', () => {
   });
 
   it('all LEVELS are properly configured', () => {
-    expect(LEVELS.length).toBe(8);
+    expect(LEVELS.length).toBe(10);
     for (const lvl of LEVELS) {
       expect(isBilingual(lvl.d)).toBe(true);
       if (lvl.kind === 'road') {
@@ -91,8 +91,8 @@ describe('data integrity', () => {
     }
   });
 
-  it('all 10 SITUATIONS have bilingual content, steps, and valid target levels', () => {
-    expect(SITUATIONS.length).toBe(10);
+  it('all SITUATIONS have bilingual content, steps, and valid target levels', () => {
+    expect(SITUATIONS.length).toBe(11);
     const validTargets = new Set([...LEVELS.map((l) => l.id), 'theory', 'safety', 'fam']);
     for (const s of SITUATIONS) {
       expect(isBilingual(s.title)).toBe(true);

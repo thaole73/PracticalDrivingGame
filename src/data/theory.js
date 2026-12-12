@@ -566,5 +566,15 @@ export const THEORY = [
       ['Signal only after you have entered the exit ramp.', 'Blink først etter at du har kjørt inn på avkjøringsrampen.']
     ],
     w: ['Braking in the main motorway lane creates rear-end collision risk; keep speed until you are in the deceleration lane.', 'Å bremse i hovedfeltet på motorveien skaper fare for påkjørsel bakfra – hold farten til du er inne i avkjøringsfeltet.']
+  },
+  {
+    c: ['Manoeuvres', 'Vending og rygging'],
+    q: ['When making a U-turn or turning around on a road, what must you always do?', 'Hva må du alltid gjøre når du skal snu (ta U-sving) på en veg?'],
+    o: [
+      ['Ensure clear visibility, check blind spots, and give way to all other road users.', 'Sørge for god sikt, sjekke blindsoner og vike for alle andre trafikanter.'],
+      ['Only yield to oncoming cars, not following traffic.', 'Bare vike for møtende biler, ikke bakenforliggende trafikk.'],
+      ['Make the turn on a motorway acceleration lane if traffic is light.', 'Snu i akselerasjonsfeltet på motorveg hvis det er lite trafikk.']
+    ],
+    w: ['Drivers turning around or reversing must yield to all other road users, and U-turns/reversing are strictly prohibited on motorways and motor vehicle roads.', 'Den som vil snu eller rygge har vikeplikt for alle andre trafikanter, og vending/rygging er strengt forbudt på motorveg og motortrafikkveg.']
   }
 ];
